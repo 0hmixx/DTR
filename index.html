@@ -1,0 +1,3858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee's Daily Time Record</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+
+        .page-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 40px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Company Header */
+        .company-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+        }
+
+        .company-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .company-logo-img {
+            height: 80px;
+            width: auto;
+        }
+
+        .company-address {
+            text-align: right;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Title Section */
+        .title-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .title-section h1 {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: #333;
+        }
+
+        /* Employee Details (Read-only display) */
+        .employee-details {
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .detail-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .detail-group label {
+            font-weight: bold;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+
+        .detail-value {
+            font-size: 12px;
+            padding: 2px 5px;
+            border-bottom: 1px solid #999;
+            min-width: 150px;
+            display: inline-block;
+        }
+
+        .detail-input {
+            font-size: 12px;
+            padding: 2px 5px;
+            border: none;
+            border-bottom: 1px solid #999;
+            background: transparent;
+            font-family: Arial, sans-serif;
+            width: 100%;
+        }
+
+        .detail-input:focus {
+            outline: none;
+            border-bottom-color: #333;
+            background-color: #f0f8ff;
+        }
+
+        /* Toggle Buttons */
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Certification */
+        .certification {
+            margin: 20px 0 30px 0;
+            font-size: 12px;
+        }
+
+        /* Employee Info Section */
+        .employee-info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .info-left,
+        .info-right {
+            flex: 1;
+        }
+
+        .info-right {
+            text-align: right;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .info-right .info-row {
+            justify-content: flex-end;
+        }
+
+        .info-row label {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .info-label {
+            font-size: 10px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* Approval Section */
+        .approval-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .approval-left,
+        .approval-right {
+            flex: 1;
+        }
+
+        .signature-box {
+            text-align: right;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-generate {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background-color: #1976D2;
+        }
+
+        .btn-edit {
+            background-color: #FF9800;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: #F57C00;
+        }
+
+        .btn-print {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background-color: #45a049;
+        }
+
+        .btn-clear {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background-color: #da190b;
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none;
+        }
+
+        /* AttLog Workspace */
+        .attlog-workspace {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .attlog-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 24px 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .attlog-header-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .attlog-header-subtitle {
+            font-size: 13px;
+            color: #90a4ae;
+        }
+
+        /* Import Card */
+        .attlog-import-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .attlog-import-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .attlog-import-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #2196f3;
+            border-radius: 2px;
+        }
+
+        #inputAttLog {
+            width: 100%;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            padding: 14px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            resize: vertical;
+            min-height: 140px;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            line-height: 1.5;
+        }
+
+        #inputAttLog:focus {
+            outline: none;
+            border-color: #2196f3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.12);
+        }
+
+        #inputAttLog::placeholder {
+            color: #adb5bd;
+            font-size: 11px;
+        }
+
+        .attlog-import-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .attlog-btn {
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        .attlog-btn-clear {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+
+        .attlog-btn-clear:hover {
+            background: #eee;
+            color: #333;
+        }
+
+        .attlog-btn-preview {
+            background: #2196f3;
+            color: white;
+        }
+
+        .attlog-btn-preview:hover {
+            background: #1976d2;
+        }
+
+        /* Preview Card */
+        .attlog-preview-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .attlog-preview-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .attlog-preview-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #4caf50;
+            border-radius: 2px;
+        }
+
+        .attlog-preview-count {
+            font-size: 12px;
+            font-weight: 500;
+            color: #6c757d;
+            margin-left: auto;
+        }
+
+        .attlog-preview {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+        }
+
+        .attlog-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .attlog-table th {
+            background: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .attlog-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f1f3f5;
+            vertical-align: middle;
+        }
+
+        .attlog-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .attlog-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Badges */
+        .attlog-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .attlog-badge-in {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .attlog-badge-out {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .attlog-badge-am-in {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .attlog-badge-am-out {
+            background: #e1f5fe;
+            color: #0277bd;
+        }
+
+        .attlog-badge-pm-in {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .attlog-badge-pm-out {
+            background: #fce4ec;
+            color: #ad1457;
+        }
+
+        .attlog-assign {
+            font-size: 11px;
+            color: #6c757d;
+        }
+
+        .attlog-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f3f5;
+        }
+
+        .attlog-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #adb5bd;
+            font-size: 13px;
+        }
+
+        .attlog-empty-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        /* DTR Workspace Header */
+        .dtr-workspace-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 24px 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .dtr-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .dtr-header-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .dtr-header-employee {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .dtr-emp-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .dtr-emp-role {
+            font-size: 12px;
+            color: #90a4ae;
+        }
+
+        .dtr-emp-project {
+            font-size: 12px;
+            color: #90a4ae;
+        }
+
+        .dtr-header-period {
+            text-align: right;
+        }
+
+        .dtr-period-label {
+            font-size: 11px;
+            color: #78909c;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .dtr-period-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4fc3f7;
+        }
+
+        /* Summary Cards */
+        .dtr-summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .summary-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .summary-card-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #78909c;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .summary-card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .summary-card-value:empty {
+            display: block;
+        }
+
+        .summary-card-value:empty::after {
+            content: '0';
+            color: #546e7a;
+        }
+
+        .summary-card-icon {
+            font-size: 20px;
+            margin-bottom: 6px;
+            opacity: 0.7;
+        }
+
+        .summary-card.regular .summary-card-value { color: #4fc3f7; }
+        .summary-card.overtime .summary-card-value { color: #ffb74d; }
+        .summary-card.sunday .summary-card-value { color: #81c784; }
+        .summary-card.total .summary-card-value { color: #e0e0e0; }
+
+        /* Improved Table Container */
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        /* DTR Table */
+        #dtrTable {
+            border-collapse: collapse;
+            font-size: 11px;
+            border: 1px solid #ccc;
+        }
+
+        #dtrTable th,
+        #dtrTable td {
+            border: 1px solid #ccc;
+            padding: 5px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        #dtrTable th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            font-size: 11px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .date-col {
+            width: 50px;
+            background-color: #f8f9fa;
+        }
+
+        .section-header {
+            font-size: 11px;
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .sub-header {
+            font-size: 10px;
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        /* Table Body Styles */
+        #dtrBody tr {
+            height: 30px;
+            transition: background-color 0.15s;
+        }
+
+        #dtrBody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        #dtrBody td {
+            padding: 3px;
+        }
+
+        #dtrBody input {
+            width: 100%;
+            border: 1px solid transparent;
+            text-align: center;
+            font-size: 11px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: transparent;
+            padding: 4px 2px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        #dtrBody input:focus {
+            outline: none;
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15);
+        }
+
+        /* Editable table cells (any td/th without its own input/select) */
+        td[contenteditable="true"],
+        th[contenteditable="true"] {
+            cursor: text;
+            border-radius: 4px;
+            transition: background-color 0.15s;
+        }
+
+        td[contenteditable="true"]:hover,
+        th[contenteditable="true"]:hover {
+            background-color: #f5f5f5;
+        }
+
+        td[contenteditable="true"]:focus,
+        th[contenteditable="true"]:focus {
+            outline: none;
+            background-color: #e3f2fd;
+            box-shadow: inset 0 0 0 1.5px #2196f3;
+        }
+
+        .rest-day-row {
+            background-color: #f5f5f5 !important;
+        }
+
+        .rest-day-row td {
+            background-color: #f5f5f5 !important;
+            color: #9e9e9e;
+        }
+
+        .rest-day-row td.day-number {
+            background-color: #e0e0e0 !important;
+            color: #757575;
+        }
+
+        .rest-day-row input {
+            color: #9e9e9e;
+            pointer-events: none;
+            background: transparent !important;
+        }
+
+        .rest-day-label {
+            display: block;
+            font-style: italic;
+            color: #9e9e9e;
+            font-weight: 500;
+            font-size: 9px;
+        }
+
+        .day-number {
+            font-weight: 700;
+            background-color: #fff9c4;
+            color: #5d4037;
+            font-size: 12px;
+        }
+
+        .row-hidden {
+            display: none;
+        }
+
+        /* Total Row */
+        .total-row {
+            background-color: #e9ecef !important;
+            border-top: 2px solid #dee2e6;
+        }
+
+        .total-row td {
+            background-color: #e9ecef !important;
+        }
+
+        .total-label {
+            text-align: right;
+            font-weight: 700;
+            padding-right: 12px;
+            font-size: 11px;
+            color: #495057;
+        }
+
+        .total-value {
+            font-weight: 700;
+            font-size: 12px;
+            color: #212121;
+        }
+
+        /* Sidebar Layout */
+        .app-layout {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: #1a1a2e;
+            color: #ccc;
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+            border-right: none;
+            border-radius: 12px;
+            padding: 0 16px;
+        }
+
+        .sidebar-header {
+            padding: 18px 16px 12px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .sidebar-header h2 {
+            font-size: 15px;
+            font-weight: bold;
+            color: #fff;
+            margin: 0 0 2px 0;
+        }
+
+        .sidebar-header p {
+            font-size: 11px;
+            color: #888;
+            margin: 0;
+        }
+
+        .sidebar-section-title {
+            font-size: 10px;
+            font-weight: bold;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 16px 16px 6px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex: 1;
+        }
+
+        .sidebar-nav li {
+            margin: 0;
+        }
+
+        .sidebar-nav-item {
+            display: block;
+            width: 100%;
+            padding: 10px 16px 10px 20px;
+            border: none;
+            background: transparent;
+            color: #bbb;
+            font-size: 13px;
+            font-family: Arial, sans-serif;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav-item:hover {
+            background: #2a2a4a;
+            color: #fff;
+        }
+
+        .sidebar-nav-item.active {
+            background: #16213e;
+            color: #4fc3f7;
+            border-left-color: #4fc3f7;
+            font-weight: bold;
+        }
+
+        .sidebar-nav-item.sub-item {
+            padding-left: 36px;
+            font-size: 12px;
+        }
+
+        .sidebar-nav-item.sub-item::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #555;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .sidebar-nav-item.sub-item.active::before {
+            background: #4fc3f7;
+        }
+
+        .sidebar-nav-item .nav-icon {
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .sidebar-divider {
+            border: none;
+            border-top: 1px solid #2a2a4a;
+            margin: 6px 16px;
+        }
+
+        .sidebar-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px 8px 20px;
+            color: #bbb;
+            font-size: 12px;
+            font-family: Arial, sans-serif;
+            cursor: pointer;
+        }
+
+        .sidebar-checkbox:hover {
+            color: #fff;
+        }
+
+        .sidebar-checkbox input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #4fc3f7;
+            cursor: pointer;
+        }
+
+        .sidebar-footer {
+            padding: 14px 16px;
+            border-top: 1px solid #2a2a4a;
+            font-size: 12px;
+        }
+
+        .sidebar-footer .emp-name {
+            color: #fff;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .sidebar-footer .emp-role {
+            color: #888;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .main-workspace {
+            flex: 1;
+            min-width: 0;
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        .workspace-panel {
+            display: none;
+        }
+
+        .workspace-panel.active {
+            display: block;
+        }
+
+        .dtr-generate-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        .dtr-generate-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .dtr-generate-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .dtr-generate-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        /* Settings Panel */
+        .settings-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .settings-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 30px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .settings-section {
+            margin-bottom: 28px;
+        }
+
+        .settings-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .settings-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .settings-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .settings-form .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .settings-form .form-group input,
+        .settings-form .form-group select,
+        .settings-form .form-group textarea {
+            padding: 10px 12px;
+            font-size: 13px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .settings-form .form-group input:focus,
+        .settings-form .form-group select:focus,
+        .settings-form .form-group textarea:focus {
+            outline: none;
+            border-color: #2196f3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.12);
+        }
+
+        .settings-form .form-group textarea {
+            font-family: monospace;
+            font-size: 11px;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .settings-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        /* Print Center Workspace */
+        .printcenter-workspace {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .printcenter-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 24px 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .printcenter-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .printcenter-subtitle {
+            font-size: 13px;
+            color: #90a4ae;
+        }
+
+        .printcenter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .printcenter-card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .printcenter-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .printcenter-card-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+            opacity: 0.7;
+        }
+
+        .printcenter-card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 6px;
+        }
+
+        .printcenter-card-desc {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .printcenter-card-btn {
+            width: 100%;
+            max-width: 180px;
+        }
+
+        /* OT Request Workspace */
+        .ot-workspace {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .ot-workspace-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 24px 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .ot-workspace-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .ot-workspace-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .ot-info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .ot-info-label-sm {
+            font-size: 10px;
+            font-weight: 600;
+            color: #78909c;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .ot-info-value-sm {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        /* OT Form Card */
+        .ot-form-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .ot-form-wrapper {
+            padding: 0;
+        }
+
+        .ot-form-title {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 14px 20px;
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            color: #1a1a2e;
+        }
+
+        .ot-info-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+            margin-bottom: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        .ot-info-table td {
+            padding: 10px 16px;
+            font-size: 12px;
+            border-bottom: 1px solid #e9ecef;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .ot-info-table td:last-child {
+            border-right: none;
+        }
+
+        .ot-info-table tr:last-child td {
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .ot-info-label {
+            font-weight: 700;
+            white-space: nowrap;
+            width: 1%;
+            color: #495057;
+            background: #f8f9fa;
+        }
+
+        .ot-info-value {
+            width: 40%;
+            color: #212121;
+        }
+
+        .ot-main-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+            table-layout: fixed;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        .ot-main-table th,
+        .ot-main-table td {
+            border: 1px solid #dee2e6;
+            padding: 6px 8px;
+            text-align: center;
+            font-size: 11px;
+            vertical-align: middle;
+        }
+
+        .ot-main-table th {
+            background: #f1f3f4;
+            font-weight: 700;
+            font-size: 10px;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .ot-main-table td {
+            height: 28px;
+        }
+
+        .ot-main-table input,
+        .ot-main-table select {
+            width: 100%;
+            border: 1px solid transparent;
+            background: transparent;
+            font-size: 11px;
+            text-align: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 4px 2px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .ot-main-table input:focus,
+        .ot-main-table select:focus {
+            outline: none;
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .ot-col-date { width: 15%; }
+        .ot-col-type { width: 10%; }
+        .ot-col-desc { width: 38%; }
+        .ot-col-reg { width: 15%; }
+        .ot-col-ot { width: 15%; }
+        .ot-col-total { width: 7%; }
+
+        .ot-form-footer {
+            margin: 0;
+            padding: 16px 20px;
+            font-size: 12px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            border-top: 2px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .ot-type-line {
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .ot-signatures {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 40px;
+        }
+
+        .ot-sig-group {
+            flex: 1;
+            max-width: 250px;
+        }
+
+        .ot-sig-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+
+        .ot-sig-line {
+            border-bottom: 2px solid #dee2e6;
+            margin-top: 35px;
+        }
+
+        .ot-approved-name {
+            font-weight: 700;
+            font-size: 12px;
+            color: #212121;
+            margin-top: 8px;
+        }
+
+        .ot-approved-title {
+            font-size: 11px;
+            color: #6c757d;
+        }
+
+        .ot-form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        /* AttLog Raw Print */
+        .attlog-raw-print {
+            display: none;
+        }
+
+        @page {
+            margin: 0 !important;
+            size: auto !important;
+        }
+
+        @media print {
+            .attlog-raw-print {
+                display: block !important;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+
+            .attlog-raw-print table td {
+                padding: 2px 8px;
+                white-space: nowrap;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+
+            body {
+                background-color: white;
+                padding: 0;
+            }
+
+            .page-container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+                margin: 0 auto;
+            }
+
+            .sidebar,
+            .action-buttons,
+            .ot-form-actions {
+                display: none !important;
+            }
+
+            .workspace-panel {
+                display: none !important;
+            }
+
+            .row-hidden {
+                display: none !important;
+            }
+
+            .rest-day-row {
+                background-color: #d5d5d5 !important;
+            }
+
+            .rest-day-row input {
+                color: #888;
+            }
+
+            .detail-input {
+                border: none;
+                padding: 2px 5px;
+            }
+
+            .company-logo-img {
+                height: 60px;
+            }
+        }
+
+        /* Print All (3 pages) */
+        @media print {
+            body.printing-all .sidebar,
+            body.printing-all .action-buttons,
+            body.printing-all .ot-form-actions,
+            body.printing-all .settings-buttons,
+            body.printing-all .attlog-preview,
+            body.printing-all .printcenter-workspace {
+                display: none !important;
+            }
+
+            body.printing-all .workspace-panel {
+                display: block !important;
+            }
+
+            body.printing-all #dtrTab {
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+            }
+
+            body.printing-all #attlogTab {
+                page-break-before: always !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+            }
+
+            body.printing-all #otFormTab {
+                page-break-before: always !important;
+                page-break-after: auto !important;
+                page-break-inside: avoid !important;
+            }
+
+            /* DTR - same as printing-dtr */
+            body.printing-all .dtr-workspace-header,
+            body.printing-all #dtrGenerateSection {
+                display: none !important;
+            }
+
+            body.printing-all .app-layout {
+                display: block !important;
+            }
+
+            body.printing-all .main-workspace {
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow: visible !important;
+            }
+
+            body.printing-all .page-container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+
+            body.printing-all .company-header {
+                display: flex !important;
+                align-items: flex-start !important;
+                justify-content: flex-start !important;
+                flex-direction: column !important;
+                margin-bottom: 8px !important;
+                padding-bottom: 0 !important;
+                border-bottom: none !important;
+            }
+
+            body.printing-all .company-logo-img {
+                height: 40px !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+
+            body.printing-all .company-address {
+                text-align: left !important;
+                font-size: 8px !important;
+                margin-top: 2px !important;
+                line-height: 1.3 !important;
+            }
+
+            body.printing-all .title-section {
+                display: none !important;
+            }
+
+            body.printing-all .employee-details {
+                margin-bottom: 6px !important;
+            }
+
+            body.printing-all .detail-row {
+                margin-bottom: 2px !important;
+                display: grid !important;
+                grid-template-columns: 1fr 1fr 1fr !important;
+                gap: 5px !important;
+            }
+
+            body.printing-all .detail-group {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: baseline !important;
+                gap: 0 !important;
+            }
+
+            body.printing-all .detail-group label {
+                font-size: 8px !important;
+                font-weight: bold !important;
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+            }
+
+            body.printing-all .detail-input {
+                font-size: 8px !important;
+                border: none !important;
+                border-bottom: 1px solid #333 !important;
+                padding: 0 2px !important;
+                width: auto !important;
+                flex: 1 !important;
+                min-width: 0 !important;
+                background: transparent !important;
+            }
+
+            body.printing-all .table-container {
+                margin-bottom: 4px !important;
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+
+            body.printing-all #dtrTable {
+                width: 100% !important;
+                font-size: 7px !important;
+                border-collapse: collapse !important;
+            }
+
+            body.printing-all #dtrTable th,
+            body.printing-all #dtrTable td {
+                border: 0.5px solid #000 !important;
+                padding: 1px 2px !important;
+                font-size: 7px !important;
+                text-align: center !important;
+                vertical-align: middle !important;
+            }
+
+            body.printing-all #dtrTable th {
+                background-color: transparent !important;
+                font-size: 6px !important;
+                font-weight: bold !important;
+            }
+
+            body.printing-all #dtrBody tr {
+                height: 14px !important;
+            }
+
+            body.printing-all #dtrBody input {
+                font-size: 7px !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            body.printing-all .day-number {
+                background-color: #ffeb3b !important;
+                font-size: 7px !important;
+                font-weight: bold !important;
+            }
+
+            body.printing-all .rest-day-row {
+                background-color: transparent !important;
+            }
+
+            body.printing-all .rest-day-row td {
+                background-color: transparent !important;
+            }
+
+            body.printing-all .rest-day-row input {
+                color: #666 !important;
+            }
+
+            body.printing-all .rest-day-label {
+                font-size: 6px !important;
+            }
+
+            body.printing-all .total-row {
+                background-color: transparent !important;
+                border-top: 0.5px solid #000 !important;
+            }
+
+            body.printing-all .total-row td {
+                background-color: transparent !important;
+                font-size: 7px !important;
+                padding: 1px 3px !important;
+            }
+
+            body.printing-all .total-label {
+                font-size: 7px !important;
+            }
+
+            body.printing-all .total-value {
+                font-size: 7px !important;
+            }
+
+            body.printing-all .certification {
+                margin: 3px 0 !important;
+                font-size: 8px !important;
+            }
+
+            body.printing-all .employee-info-section {
+                margin-bottom: 6px !important;
+            }
+
+            body.printing-all .info-row {
+                margin-bottom: 1px !important;
+                gap: 3px !important;
+            }
+
+            body.printing-all .info-row label {
+                font-size: 7px !important;
+            }
+
+            body.printing-all .detail-value {
+                font-size: 7px !important;
+                padding: 0 2px !important;
+                border-bottom: 1px solid #999 !important;
+            }
+
+            body.printing-all .info-label {
+                font-size: 6px !important;
+                margin-top: 1px !important;
+            }
+
+            body.printing-all .approval-section {
+                margin-bottom: 6px !important;
+            }
+
+            body.printing-all .signature-box {
+                text-align: right !important;
+            }
+
+            body.printing-all .row-hidden {
+                display: none !important;
+            }
+
+            /* AttLog - same as printing-attlog */
+            body.printing-all #attlogTab > div:first-child {
+                display: none !important;
+            }
+
+            body.printing-all .attlog-raw-print {
+                display: block !important;
+                position: fixed !important;
+                top: 50% !important;
+                left: 50% !important;
+                transform: translate(-50%, -50%) !important;
+            }
+
+            /* OT - same as printing-ot */
+            body.printing-all #otFormTab .ot-workspace-header,
+            body.printing-all #otFormTab .ot-form-title,
+            body.printing-all #otFormTab .ot-info-table {
+                display: none !important;
+            }
+
+            body.printing-all #otFormTab .ot-form-footer {
+                display: block !important;
+                position: static !important;
+                margin-top: 30px !important;
+                padding: 0 !important;
+                background: transparent !important;
+                border-top: none !important;
+            }
+            body.printing-all #otFormTab .ot-type-line {
+                position: static !important;
+                font-size: 10px !important;
+                margin: 0 0 30px 0 !important;
+                color: #000 !important;
+            }
+            body.printing-all #otFormTab .ot-signatures {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: flex-start !important;
+                gap: 40px !important;
+            }
+            body.printing-all #otFormTab .ot-sig-group {
+                max-width: 220px !important;
+            }
+            body.printing-all #otFormTab .ot-sig-label,
+            body.printing-all #otFormTab .ot-approved-title {
+                color: #000 !important;
+                font-size: 10px !important;
+            }
+            body.printing-all #otFormTab .ot-sig-line {
+                border-bottom: 1px solid #000 !important;
+                margin-top: 28px !important;
+            }
+            body.printing-all #otFormTab .ot-approved-name {
+                color: #000 !important;
+            }
+
+            body.printing-all .ot-main-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 9px !important;
+            }
+
+            body.printing-all .ot-main-table th,
+            body.printing-all .ot-main-table td {
+                border: 0.5px solid #000 !important;
+                padding: 4px 6px !important;
+                background: transparent !important;
+                text-align: center !important;
+            }
+        }
+
+        /* Print DTR only */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm 1in;
+            }
+
+            body.printing-dtr {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            body.printing-dtr .sidebar,
+            body.printing-dtr .action-buttons,
+            body.printing-dtr .ot-form-actions,
+            body.printing-dtr .settings-buttons,
+            body.printing-dtr .attlog-preview,
+            body.printing-dtr .printcenter-workspace {
+                display: none !important;
+            }
+
+            body.printing-dtr #attlogTab,
+            body.printing-dtr #otFormTab,
+            body.printing-dtr #settingsTab,
+            body.printing-dtr #printCenterTab {
+                display: none !important;
+            }
+
+            body.printing-dtr #dtrTab {
+                display: block !important;
+                page-break-after: auto !important;
+            }
+
+            body.printing-dtr .dtr-workspace-header {
+                display: none !important;
+            }
+
+            body.printing-dtr #dtrGenerateSection {
+                display: none !important;
+            }
+
+            body.printing-dtr .app-layout {
+                display: block !important;
+            }
+
+            body.printing-dtr .main-workspace {
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow: visible !important;
+            }
+
+            body.printing-dtr .page-container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+
+            body.printing-dtr .company-header {
+                display: flex !important;
+                align-items: flex-start !important;
+                justify-content: flex-start !important;
+                flex-direction: column !important;
+                margin-bottom: 8px !important;
+                padding-bottom: 0 !important;
+                border-bottom: none !important;
+            }
+
+            body.printing-dtr .company-logo-img {
+                height: 40px !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+
+            body.printing-dtr .company-address {
+                text-align: left !important;
+                font-size: 8px !important;
+                margin-top: 2px !important;
+                line-height: 1.3 !important;
+            }
+
+            body.printing-dtr .title-section {
+                display: none !important;
+            }
+
+            body.printing-dtr .employee-details {
+                margin-bottom: 6px !important;
+            }
+
+            body.printing-dtr .detail-row {
+                margin-bottom: 2px !important;
+                display: grid !important;
+                grid-template-columns: 1fr 1fr 1fr !important;
+                gap: 5px !important;
+            }
+
+            body.printing-dtr .detail-group {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: baseline !important;
+                gap: 0 !important;
+            }
+
+            body.printing-dtr .detail-group label {
+                font-size: 8px !important;
+                font-weight: bold !important;
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+            }
+
+            body.printing-dtr .detail-input {
+                font-size: 8px !important;
+                border: none !important;
+                border-bottom: 1px solid #333 !important;
+                padding: 0 2px !important;
+                width: auto !important;
+                flex: 1 !important;
+                min-width: 0 !important;
+                background: transparent !important;
+            }
+
+            body.printing-dtr .table-container {
+                margin-bottom: 4px !important;
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+
+            body.printing-dtr #dtrTable {
+                width: 100% !important;
+                font-size: 7px !important;
+                border-collapse: collapse !important;
+            }
+
+            body.printing-dtr #dtrTable th,
+            body.printing-dtr #dtrTable td {
+                border: 0.5px solid #000 !important;
+                padding: 1px 2px !important;
+                font-size: 7px !important;
+                text-align: center !important;
+                vertical-align: middle !important;
+            }
+
+            body.printing-dtr #dtrTable th {
+                background-color: transparent !important;
+                font-size: 6px !important;
+                font-weight: bold !important;
+            }
+
+            body.printing-dtr #dtrBody tr {
+                height: 14px !important;
+            }
+
+            body.printing-dtr #dtrBody input {
+                font-size: 7px !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            body.printing-dtr .day-number {
+                background-color: #ffeb3b !important;
+                font-size: 7px !important;
+                font-weight: bold !important;
+            }
+
+            body.printing-dtr .rest-day-row {
+                background-color: transparent !important;
+            }
+
+            body.printing-dtr .rest-day-row td {
+                background-color: transparent !important;
+            }
+
+            body.printing-dtr .rest-day-row input {
+                color: #666 !important;
+            }
+
+            body.printing-dtr .rest-day-label {
+                font-size: 6px !important;
+            }
+
+            body.printing-dtr .total-row {
+                background-color: transparent !important;
+                border-top: 0.5px solid #000 !important;
+            }
+
+            body.printing-dtr .total-row td {
+                background-color: transparent !important;
+                font-size: 7px !important;
+                padding: 1px 3px !important;
+            }
+
+            body.printing-dtr .total-label {
+                font-size: 7px !important;
+            }
+
+            body.printing-dtr .total-value {
+                font-size: 7px !important;
+            }
+
+            body.printing-dtr .certification {
+                margin: 3px 0 !important;
+                font-size: 8px !important;
+            }
+
+            body.printing-dtr .employee-info-section {
+                margin-bottom: 6px !important;
+            }
+
+            body.printing-dtr .info-row {
+                margin-bottom: 1px !important;
+                gap: 3px !important;
+            }
+
+            body.printing-dtr .info-row label {
+                font-size: 7px !important;
+            }
+
+            body.printing-dtr .detail-value {
+                font-size: 7px !important;
+                padding: 0 2px !important;
+                border-bottom: 1px solid #999 !important;
+            }
+
+            body.printing-dtr .info-label {
+                font-size: 6px !important;
+                margin-top: 1px !important;
+            }
+
+            body.printing-dtr .approval-section {
+                margin-bottom: 6px !important;
+            }
+
+            body.printing-dtr .signature-box {
+                text-align: right !important;
+            }
+
+            body.printing-dtr .row-hidden {
+                display: none !important;
+            }
+        }
+
+        /* Print AttLog only */
+        @media print {
+            @page {
+                margin: 0 !important;
+                size: letter portrait !important;
+            }
+            body.printing-attlog {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body.printing-attlog .page-container {
+                display: none !important;
+            }
+            body.printing-attlog #attlogTab {
+                display: block !important;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: white !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+            }
+            body.printing-attlog #attlogTab > div:first-child {
+                display: none !important;
+            }
+            body.printing-attlog .attlog-raw-print {
+                display: block !important;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        /* Print OT only */
+        @media print {
+            body.printing-ot #dtrTab,
+            body.printing-ot #attlogTab,
+            body.printing-ot #settingsTab,
+            body.printing-ot #printCenterTab {
+                display: none !important;
+            }
+            body.printing-ot #otFormTab {
+                display: block !important;
+                page-break-after: auto !important;
+            }
+            body.printing-ot .sidebar,
+            body.printing-ot .action-buttons,
+            body.printing-ot .title-section,
+            body.printing-ot .ot-workspace-header,
+            body.printing-ot .ot-info-table,
+            body.printing-ot .ot-form-actions {
+                display: none !important;
+            }
+            body.printing-ot .ot-form-footer {
+                display: block !important;
+                position: static !important;
+                margin-top: 30px !important;
+                padding: 0 !important;
+                background: transparent !important;
+                border-top: none !important;
+            }
+            body.printing-ot .ot-type-line {
+                position: static !important;
+                font-size: 10px !important;
+                margin: 0 0 30px 0 !important;
+                color: #000 !important;
+            }
+            body.printing-ot .ot-signatures {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: flex-start !important;
+                gap: 40px !important;
+            }
+            body.printing-ot .ot-sig-group {
+                max-width: 220px !important;
+            }
+            body.printing-ot .ot-sig-label,
+            body.printing-ot .ot-approved-title {
+                color: #000 !important;
+                font-size: 10px !important;
+            }
+            body.printing-ot .ot-sig-line {
+                border-bottom: 1px solid #000 !important;
+                margin-top: 28px !important;
+            }
+            body.printing-ot .ot-approved-name {
+                color: #000 !important;
+            }
+            body.printing-ot .ot-form-card {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            body.printing-ot .company-header {
+                display: flex !important;
+                align-items: flex-start !important;
+                justify-content: flex-start !important;
+                flex-direction: column !important;
+                margin-bottom: 8px !important;
+                padding-bottom: 0 !important;
+                border-bottom: none !important;
+            }
+            body.printing-ot .company-logo-img {
+                height: 40px !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+            body.printing-ot .company-address {
+                text-align: left !important;
+                font-size: 8px !important;
+                margin-top: 2px !important;
+                line-height: 1.3 !important;
+            }
+            body.printing-ot .ot-form-wrapper {
+                padding: 0 !important;
+            }
+            body.printing-ot .ot-main-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 9px !important;
+            }
+            body.printing-ot .ot-main-table th,
+            body.printing-ot .ot-main-table td {
+                border: 0.5px solid #000 !important;
+                padding: 4px 6px !important;
+                background: transparent !important;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .company-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .company-address {
+                text-align: center;
+                margin-top: 10px;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .employee-info-section,
+            .approval-section {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .info-right,
+            .signature-box {
+                text-align: left;
+            }
+
+            .setup-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- Company Header -->
+        <div class="company-header">
+            <div class="company-logo">
+                <img src="logo.png" alt="Team Global Facility Solutions, Inc." class="company-logo-img">
+            </div>
+            <div class="company-address">
+                <p>Suite 406, VGP-Chinabank Bldg.67'2 Ayala Ave, Makati City</p>
+                <p>Telefax: +632 501.5218</p>
+            </div>
+        </div>
+
+        <!-- Title -->
+        <div class="title-section">
+            <h1>EMPLOYEE'S DAILY TIME RECORD</h1>
+            <p class="subtitle">(To be submitted in duplicate)</p>
+        </div>
+
+        <!-- App Layout -->
+        <div class="app-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>DTR MANAGER</h2>
+                    <p>WORKSPACE</p>
+                </div>
+                <ul class="sidebar-nav">
+                    <li>
+                        <button class="sidebar-nav-item active" data-nav="dtr" data-sub="1">
+                            <span class="nav-icon">&#9635;</span>Daily Time Record
+                        </button>
+                        <button class="sidebar-nav-item sub-item active" data-nav="dtr1">1st Half (1–16)</button>
+                        <button class="sidebar-nav-item sub-item" data-nav="dtr2">2nd Half (17–31)</button>
+                    </li>
+                    <li><button class="sidebar-nav-item" data-nav="attlog"><span class="nav-icon">&#128229;</span>Attendance Log</button></li>
+                    <li><button class="sidebar-nav-item" data-nav="ot"><span class="nav-icon">&#9201;</span>Overtime Request</button></li>
+                    <li><hr class="sidebar-divider"></li>
+                    <li><div class="sidebar-section-title">DTR SETTINGS</div></li>
+                    <li><label class="sidebar-checkbox"><input type="checkbox" id="includeHalfOT" checked> Include 0.5 OT</label></li>
+                    <li><hr class="sidebar-divider"></li>
+                    <li><div class="sidebar-section-title">DOCUMENTS</div></li>
+                    <li><button class="sidebar-nav-item" data-nav="printcenter" id="sidebarPrintCenter"><span class="nav-icon">&#128424;</span>Print Center</button></li>
+                    <li><hr class="sidebar-divider"></li>
+                    <li><div class="sidebar-section-title">SYSTEM</div></li>
+                    <li><button class="sidebar-nav-item" data-nav="settings" id="sidebarSettings"><span class="nav-icon">&#9881;</span>Info</button></li>
+                </ul>
+                <div class="sidebar-footer">
+                    <div class="emp-name" id="sidebarEmpName">Jan Kyle Magdalas</div>
+                    <div class="emp-role" id="sidebarEmpRole">Property Engineer</div>
+                </div>
+            </aside>
+
+            <!-- Main Workspace -->
+            <main class="main-workspace">
+        <!-- DTR Panel -->
+        <div id="dtrTab" class="workspace-panel active">
+        <div id="dtrGenerateSection" class="dtr-generate-section">
+            <div class="dtr-generate-card">
+                <div class="dtr-generate-title">Daily Time Record</div>
+                <div class="dtr-generate-subtitle">Generate your DTR from Settings or click below.</div>
+                <button id="generateBtnDtr" class="btn btn-generate">Generate DTR</button>
+            </div>
+        </div>
+        <!-- DTR Display Section (Hidden initially) -->
+        <div id="dtrSection" class="hidden">
+            <!-- DTR Workspace Header -->
+            <div class="dtr-workspace-header">
+                <div class="dtr-header-top">
+                    <div class="dtr-header-employee">
+                        <div class="dtr-header-title">Daily Time Record</div>
+                        <div class="dtr-emp-name" id="headerEmpName"></div>
+                        <div class="dtr-emp-role" id="headerEmpPosition"></div>
+                        <div class="dtr-emp-project" id="headerEmpProject"></div>
+                    </div>
+                    <div class="dtr-header-period">
+                        <div class="dtr-period-label">Period</div>
+                        <div class="dtr-period-value" id="headerPeriod"></div>
+                    </div>
+                </div>
+                <div class="dtr-summary-cards">
+                    <div class="summary-card regular">
+                        <div class="summary-card-label">Regular Hours</div>
+                        <div class="summary-card-value" id="summaryRegHours"></div>
+                    </div>
+                    <div class="summary-card overtime">
+                        <div class="summary-card-label">OT Hours</div>
+                        <div class="summary-card-value" id="summaryOTHours"></div>
+                    </div>
+                    <div class="summary-card sunday">
+                        <div class="summary-card-label">Sunday/Holiday</div>
+                        <div class="summary-card-value" id="summarySunHours"></div>
+                    </div>
+                    <div class="summary-card total">
+                        <div class="summary-card-label">Total Days</div>
+                        <div class="summary-card-value" id="summaryDays"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Details Display -->
+            <div class="employee-details">
+                <div class="detail-row">
+                    <div class="detail-group">
+                        <label>Name:</label>
+                        <input type="text" class="detail-input" id="displayName">
+                    </div>
+                    <div class="detail-group">
+                        <label>Project:</label>
+                        <input type="text" class="detail-input" id="displayProject">
+                    </div>
+                    <div class="detail-group">
+                        <label>Month of:</label>
+                        <input type="text" class="detail-input" id="displayMonth">
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-group">
+                        <label>Time Schedule:</label>
+                        <input type="text" class="detail-input" id="displaySchedule">
+                    </div>
+                    <div class="detail-group">
+                        <label>Position:</label>
+                        <input type="text" class="detail-input" id="displayPosition">
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-group">
+                        <label>Rest Day:</label>
+                        <input type="text" class="detail-input" id="displayDayOff">
+                    </div>
+                    <div class="detail-group">
+                        <label>Department:</label>
+                        <input type="text" class="detail-input" id="displayDepartment">
+                    </div>
+                </div>
+            </div>
+
+            <!-- DTR Table -->
+            <div class="table-container">
+                <table id="dtrTable">
+                    <thead>
+                        <tr>
+                            <th rowspan="3" class="date-col">Date</th>
+                            <th colspan="4" class="section-header">Regular Time</th>
+                            <th rowspan="3" class="section-header">No. of<br>hours</th>
+                            <th colspan="2" class="section-header">Overtime</th>
+                            <th rowspan="3" class="section-header">No. of<br>hours</th>
+                            <th colspan="2" class="section-header">Sunday/Holiday</th>
+                            <th rowspan="3" class="section-header">No. of<br>hours</th>
+                        </tr>
+                        <tr>
+                            <th colspan="2" class="section-header">A.M</th>
+                            <th colspan="2" class="section-header">P.M</th>
+                            <th colspan="2" class="section-header sub-header">Regular<br>Day</th>
+                            <th class="section-header">A.M</th>
+                            <th class="section-header">P.M</th>
+                        </tr>
+                        <tr>
+                            <th class="sub-header">IN</th>
+                            <th class="sub-header">OUT</th>
+                            <th class="sub-header">IN</th>
+                            <th class="sub-header">OUT</th>
+                            <th class="sub-header">IN</th>
+                            <th class="sub-header">OUT</th>
+                            <th class="sub-header">IN</th>
+                            <th class="sub-header">OUT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dtrBody">
+                        <!-- Rows generated by JavaScript -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="5" class="total-label">TOTAL HOURS</td>
+                            <td id="totalRegularHours" class="total-value"></td>
+                            <td colspan="2"></td>
+                            <td id="totalOvertimeHours" class="total-value"></td>
+                            <td colspan="2"></td>
+                            <td id="totalSundayHours" class="total-value"></td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="5" class="total-label">TOTAL NO. OF DAYS</td>
+                            <td id="totalDays" class="total-value" colspan="7"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Certification -->
+            <div class="certification">
+                <p><strong>I certify that the above records are true and correct.</strong></p>
+            </div>
+
+            <!-- Employee Information -->
+            <div class="employee-info-section">
+                <div class="info-left">
+                    <div class="info-row">
+                        <label>Prepared by:</label>
+                        <span class="detail-value" id="displayTimekeeper"></span>
+                    </div>
+                    <p class="info-label">Timekeeper</p>
+                </div>
+                <div class="info-right">
+                    <div class="info-row">
+                        <label>SSS No.:</label>
+                        <span class="detail-value" id="displaySSS"></span>
+                    </div>
+                    <div class="info-row">
+                        <label>TIN No.:</label>
+                        <span class="detail-value" id="displayTIN"></span>
+                    </div>
+                    <div class="info-row">
+                        <label>ATM No.:</label>
+                        <span class="detail-value" id="displayATM"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval Section -->
+            <div class="approval-section">
+                <div class="approval-left">
+                    <div class="info-row">
+                        <label>Approved by:</label>
+                        <span class="detail-value" id="displayApprovedBy"></span>
+                    </div>
+                    <p class="info-label">Client's Authorized Signature</p>
+                </div>
+                <div class="approval-right">
+                    <div class="signature-box">
+                        <span class="detail-value" id="displaySignature"></span>
+                        <p class="info-label">Employee's Signature</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button id="editBtn" class="btn btn-edit">Edit Info</button>
+                <button id="printBtn" class="btn btn-print">Print DTR</button>
+            </div>
+        </div>
+        </div> <!-- End DTR Tab -->
+
+        <!-- ATTLOG Panel -->
+        <div id="attlogTab" class="workspace-panel">
+            <div class="attlog-workspace">
+                <!-- Header -->
+                <div class="attlog-header">
+                    <div class="attlog-header-title">Attendance Log</div>
+                    <div class="attlog-header-subtitle">Import and review biometric attendance records.</div>
+                </div>
+
+                <!-- Import Card -->
+                <div class="attlog-import-card">
+                    <div class="attlog-import-title">Paste Attendance Data</div>
+                    <textarea id="inputAttLog" rows="8" placeholder="Paste attendance log data here...&#10;Format: ID DD/MM/YYYY HH:MM Column4 Flag&#10;Example: 348 02/06/2025 6:46 16 0 0 0&#10;&#10;Flag column: 0 = IN, 1 = OUT"></textarea>
+                    <div class="attlog-import-actions">
+                        <button class="attlog-btn attlog-btn-clear" onclick="document.getElementById('inputAttLog').value='';document.getElementById('attLogBody').innerHTML='';">Clear</button>
+                        <button class="attlog-btn attlog-btn-preview" onclick="document.getElementById('inputAttLog').dispatchEvent(new Event('input'));">Preview</button>
+                    </div>
+                </div>
+
+                <!-- Preview Card -->
+                <div class="attlog-preview-card">
+                    <div class="attlog-preview-title">
+                        Attendance Preview
+                        <span class="attlog-preview-count" id="attLogCount"></span>
+                    </div>
+                    <div id="attLogPreview" class="attlog-preview">
+                        <table id="attLogTable" class="attlog-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>IN/OUT</th>
+                                    <th>Assigns To</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attLogBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="attlog-actions">
+                        <button id="printAttLogBtn" class="btn btn-print">Print AttLog</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Raw attlog printable (centered on paper) -->
+            <div id="attLogRawPrint" class="attlog-raw-print">
+                <table id="attLogRawTable" style="margin:0 auto;border-collapse:collapse;font-size:11px;font-family:'Courier New',monospace;">
+                    <tbody id="attLogRawBody"></tbody>
+                </table>
+            </div>
+        </div> <!-- End AttLog Tab -->
+
+        <!-- OT Request Panel -->
+        <div id="otFormTab" class="workspace-panel ot-panel">
+            <div class="ot-workspace">
+                <!-- Header -->
+                <div class="ot-workspace-header">
+                    <div class="ot-workspace-title">Overtime Request</div>
+                    <div class="ot-workspace-info">
+                        <div class="ot-info-item">
+                            <div class="ot-info-label-sm">Employee</div>
+                            <div class="ot-info-value-sm" id="otHeaderName"></div>
+                        </div>
+                        <div class="ot-info-item">
+                            <div class="ot-info-label-sm">Project</div>
+                            <div class="ot-info-value-sm" id="otHeaderProject"></div>
+                        </div>
+                        <div class="ot-info-item">
+                            <div class="ot-info-label-sm">Department</div>
+                            <div class="ot-info-value-sm" id="otHeaderDept"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OT Form Card -->
+                <div class="ot-form-card">
+                    <div class="ot-form-wrapper">
+                        <div class="ot-form-title">OVERTIME REQUEST FORM</div>
+                        <table class="ot-info-table">
+                            <tr>
+                                <td class="ot-info-label">NAME:</td>
+                                <td class="ot-info-value" id="otDispName"></td>
+                                <td class="ot-info-label">DATE:</td>
+                                <td class="ot-info-value" id="otDispDate"></td>
+                            </tr>
+                            <tr>
+                                <td class="ot-info-label">PROJECT:</td>
+                                <td class="ot-info-value" id="otDispProject"></td>
+                                <td class="ot-info-label">DEPARTMENT:</td>
+                                <td class="ot-info-value" id="otDispDept"></td>
+                            </tr>
+                        </table>
+                        <table class="ot-main-table">
+                            <thead>
+                                <tr>
+                                    <th class="ot-col-date">DATE</th>
+                                    <th class="ot-col-type">TYPE OF OVERTIME</th>
+                                    <th class="ot-col-desc">DESCRIPTION OF WORK</th>
+                                    <th class="ot-col-reg" colspan="2">REGULAR SCHED</th>
+                                    <th class="ot-col-ot" colspan="2">OVERTIME</th>
+                                    <th class="ot-col-total">TOTAL O.T.<br>HRS.</th>
+                                </tr>
+                                <tr>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th style="width:7.5%">From</th>
+                                    <th style="width:7.5%">To</th>
+                                    <th style="width:7.5%">From</th>
+                                    <th style="width:7.5%">To</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="otFormBody"></tbody>
+                        </table>
+                        <div class="ot-form-footer">
+                            <div class="ot-type-line">
+                                <span>Type of O.T: Regular/ Rest Day / Holiday</span>
+                            </div>
+                            <div class="ot-signatures">
+                                <div class="ot-sig-group">
+                                    <div class="ot-sig-label">Employee's Signature</div>
+                                    <div class="ot-sig-line"></div>
+                                </div>
+                                <div class="ot-sig-group">
+                                    <div class="ot-sig-label">Approved By:</div>
+                                    <div class="ot-sig-line"></div>
+                                    <div class="ot-approved-name" id="otApprovedName"></div>
+                                    <div class="ot-approved-title" id="otApprovedPosition"></div>
+                                    <div class="ot-approved-title" id="otApprovedProject"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ot-form-actions">
+                            <button id="loadOtBtn" class="btn btn-generate">LOAD OT FROM DTR</button>
+                            <button id="printOtBtn" class="btn btn-print">Print OT Request</button>
+                            <button id="printAllBtn" class="btn btn-edit">Print All (3 Pages)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- End OT Request Panel -->
+
+        <!-- Settings Panel -->
+        <div id="settingsTab" class="workspace-panel">
+            <div class="settings-wrapper">
+                <div class="settings-title">Info</div>
+
+                <!-- Employee Information -->
+                <div class="settings-section">
+                    <div class="settings-section-title">Employee Information</div>
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label>Name *</label>
+                            <input type="text" id="inputName" value="Jan Kyle Magdalas">
+                        </div>
+                        <div class="form-group">
+                            <label>Project *</label>
+                            <input type="text" id="inputProject" value="Avida Towers Centera" readonly style="background-color: #e9e9e9; cursor: not-allowed;">
+                        </div>
+                        <div class="form-group">
+                            <label>Position *</label>
+                            <input type="text" id="inputPosition" value="Property Engineer" readonly style="background-color: #e9e9e9; cursor: not-allowed;">
+                        </div>
+                        <div class="form-group">
+                            <label>Department *</label>
+                            <input type="text" id="inputDepartment" value="Engineering" readonly style="background-color: #e9e9e9; cursor: not-allowed;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DTR Settings -->
+                <div class="settings-section">
+                    <div class="settings-section-title">DTR Settings</div>
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label>Month *</label>
+                            <input type="text" id="inputMonth" value="August 2026">
+                        </div>
+                        <div class="form-group">
+                            <label>Schedule *</label>
+                            <select id="inputSchedule">
+                                <option value="6:00 AM - 3:00 PM">06:00 - 15:00</option>
+                                <option value="7:00 AM - 4:00 PM">07:00 - 16:00</option>
+                                <option value="8:00 AM - 5:00 PM">08:00 - 17:00</option>
+                                <option value="2:00 PM - 11:00 PM">14:00 - 23:00</option>
+                                <option value="11:00 PM - 8:00 AM" selected>23:00 - 08:00</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>1st Day of Month *</label>
+                            <select id="inputFirstDay">
+                                <option value="0">Sunday</option>
+                                <option value="1">Monday</option>
+                                <option value="2">Tuesday</option>
+                                <option value="3">Wednesday</option>
+                                <option value="4">Thursday</option>
+                                <option value="5">Friday</option>
+                                <option value="6" selected>Saturday</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Day Off *</label>
+                            <select id="inputDayOff">
+                                <option value="0">Sunday</option>
+                                <option value="1">Monday</option>
+                                <option value="2">Tuesday</option>
+                                <option value="3">Wednesday</option>
+                                <option value="4">Thursday</option>
+                                <option value="5" selected>Friday</option>
+                                <option value="6">Saturday</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee / Payroll Information -->
+                <div class="settings-section">
+                    <div class="settings-section-title">Employee / Payroll Information</div>
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label>Timekeeper</label>
+                            <input type="text" id="inputTimekeeper" placeholder="Enter timekeeper name">
+                        </div>
+                        <div class="form-group">
+                            <label>SSS No.</label>
+                            <input type="text" id="inputSSS" placeholder="Enter SSS number">
+                        </div>
+                        <div class="form-group">
+                            <label>TIN No.</label>
+                            <input type="text" id="inputTIN" placeholder="Enter TIN number">
+                        </div>
+                        <div class="form-group">
+                            <label>ATM No.</label>
+                            <input type="text" id="inputATM" placeholder="Enter ATM number">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approval -->
+                <div class="settings-section">
+                    <div class="settings-section-title">Approval</div>
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label>Approved By</label>
+                            <input type="text" id="inputApprovedBy" placeholder="Enter approver name">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-buttons" style="display:none;">
+                    <button id="generateBtn" class="btn btn-generate">Generate DTR</button>
+                </div>
+            </div>
+        </div> <!-- End Settings Panel -->
+
+        <!-- Print Center Panel -->
+        <div id="printCenterTab" class="workspace-panel">
+            <div class="printcenter-workspace">
+                <div class="printcenter-header">
+                    <div class="printcenter-title">Print Center</div>
+                    <div class="printcenter-subtitle">Select a document to print.</div>
+                </div>
+
+                <div class="printcenter-grid">
+                    <div class="printcenter-card">
+                        <div class="printcenter-card-icon">&#9635;</div>
+                        <div class="printcenter-card-title">Daily Time Record</div>
+                        <div class="printcenter-card-desc">Print the current DTR</div>
+                        <button class="printcenter-card-btn btn btn-print" onclick="document.getElementById('printBtn').click();">Print DTR</button>
+                    </div>
+
+                    <div class="printcenter-card">
+                        <div class="printcenter-card-icon">&#128229;</div>
+                        <div class="printcenter-card-title">Attendance Log</div>
+                        <div class="printcenter-card-desc">Print the attendance log</div>
+                        <button class="printcenter-card-btn btn btn-print" onclick="document.getElementById('printAttLogBtn').click();">Print AttLog</button>
+                    </div>
+
+                    <div class="printcenter-card">
+                        <div class="printcenter-card-icon">&#9201;</div>
+                        <div class="printcenter-card-title">Overtime Request</div>
+                        <div class="printcenter-card-desc">Print the overtime request</div>
+                        <button class="printcenter-card-btn btn btn-print" onclick="document.getElementById('printOtBtn').click();">Print OT Request</button>
+                    </div>
+
+                    <div class="printcenter-card">
+                        <div class="printcenter-card-icon">&#128424;</div>
+                        <div class="printcenter-card-title">All Documents</div>
+                        <div class="printcenter-card-desc">Print all three documents</div>
+                        <button class="printcenter-card-btn btn btn-edit" onclick="document.getElementById('printAllBtn').click();">Print All</button>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- End Print Center Panel -->
+            </main>
+        </div> <!-- End App Layout -->
+    </div> <!-- End Page Container -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dtrSection = document.getElementById('dtrSection');
+            const generateBtn = document.getElementById('generateBtn');
+            const generateBtnDtr = document.getElementById('generateBtnDtr');
+            const dtrGenerateSection = document.getElementById('dtrGenerateSection');
+            const editBtn = document.getElementById('editBtn');
+            const printBtn = document.getElementById('printBtn');
+            const dtrBody = document.getElementById('dtrBody');
+
+            // Make any td/th (that doesn't itself contain an input/select/textarea)
+            // directly editable by click. Safe to call repeatedly on any container.
+            function enableEditableCells(root) {
+                if (!root || !root.querySelectorAll) return;
+                root.querySelectorAll('td, th').forEach(cell => {
+                    if (cell.querySelector('input, select, textarea, button')) {
+                        cell.removeAttribute('contenteditable');
+                    } else {
+                        cell.setAttribute('contenteditable', 'true');
+                    }
+                });
+            }
+            // Cover all static header/footer/info cells present at load
+            document.querySelectorAll('table').forEach(enableEditableCells);
+
+            let currentRange = 1;
+            let employeeData = {};
+            const attLogTextarea = document.getElementById('inputAttLog');
+            const attLogBody = document.getElementById('attLogBody');
+
+            // Get DTR field assignment based on time and IN/OUT flag
+            function getFieldAssignment(hours, isOut) {
+                const isAM = hours < 12;
+                if (isAM) {
+                    return isOut ? 'AM OUT' : 'AM IN';
+                } else {
+                    return isOut ? 'PM OUT' : 'PM IN';
+                }
+            }
+
+            // Update attlog preview table
+            function updateAttLogPreview() {
+                const logText = attLogTextarea.value.trim();
+                attLogBody.innerHTML = '';
+                const countEl = document.getElementById('attLogCount');
+
+                if (!logText) {
+                    countEl.textContent = '';
+                    return;
+                }
+
+                const entries = parseAttLog(logText);
+                countEl.textContent = entries.length + ' record' + (entries.length !== 1 ? 's' : '');
+
+                entries.forEach(entry => {
+                    const row = document.createElement('tr');
+                    const dateStr = `${entry.day.toString().padStart(2, '0')}/${entry.month.toString().padStart(2, '0')}/${entry.year}`;
+                    const type = entry.isOut ? 'OUT' : 'IN';
+                    let assignment = getFieldAssignment(entry.hours, entry.isOut);
+
+                    let badgeClass = 'attlog-badge-in';
+                    if (assignment === 'AM IN') badgeClass = 'attlog-badge-am-in';
+                    else if (assignment === 'AM OUT') badgeClass = 'attlog-badge-am-out';
+                    else if (assignment === 'PM IN') badgeClass = 'attlog-badge-pm-in';
+                    else if (assignment === 'PM OUT') badgeClass = 'attlog-badge-pm-out';
+                    else if (type === 'OUT') badgeClass = 'attlog-badge-out';
+
+                    row.innerHTML = `
+                        <td>${dateStr}</td>
+                        <td>${entry.timeStr}</td>
+                        <td><span class="attlog-badge ${badgeClass}">${type}</span></td>
+                        <td><span class="attlog-badge ${badgeClass}">${assignment}</span></td>
+                    `;
+                    attLogBody.appendChild(row);
+                });
+
+                enableEditableCells(attLogBody);
+
+                if (entries.length > 0 && !dtrSection.classList.contains('hidden')) {
+                    generateTableRows();
+                    assignAttLogToDTR(entries);
+                    for (let i = 1; i <= 31; i++) {
+                        calculateDayHours(i);
+                    }
+                    calculateTotals();
+                    initOtForm();
+                    switchPanel('dtr');
+                }
+            }
+
+            // Listen for textarea input
+            attLogTextarea.addEventListener('input', updateAttLogPreview);
+
+            // Get day of week for a given date (1-31)
+            function getDayOfWeek(day) {
+                const firstDay = parseInt(document.getElementById('inputFirstDay').value);
+                return (firstDay + day - 1) % 7;
+            }
+
+            // Check if a day is a rest day
+            function isRestDay(day) {
+                const dayOfWeek = getDayOfWeek(day);
+                const dayOff = parseInt(document.getElementById('inputDayOff').value);
+                return dayOfWeek === dayOff;
+            }
+
+            // Parse attlog data
+            function parseAttLog(logText) {
+                const entries = [];
+                const lines = logText.split('\n');
+
+                lines.forEach(line => {
+                    line = line.trim();
+                    if (!line) return;
+
+                    const parts = line.split(/\s+/);
+                    if (parts.length >= 5) {
+                        const dateMatch = parts[1].match(/(\d{2})\/(\d{2})\/(\d{4})/);
+                        const timeMatch = parts[2].match(/(\d{1,2}):(\d{2})/);
+
+                        if (dateMatch && timeMatch) {
+                            const day = parseInt(dateMatch[1], 10);
+                            const month = parseInt(dateMatch[2], 10);
+                            const year = parseInt(dateMatch[3], 10);
+                            const hours = parseInt(timeMatch[1], 10);
+                            const minutes = parseInt(timeMatch[2], 10);
+                            const ioFlag = parseInt(parts[4], 10);
+
+                            entries.push({
+                                day: day,
+                                month: month,
+                                year: year,
+                                hours: hours,
+                                minutes: minutes,
+                                timeStr: `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`,
+                                totalMinutes: hours * 60 + minutes,
+                                isOut: ioFlag === 1
+                            });
+                        }
+                    }
+                });
+
+                return entries;
+            }
+
+            // Group attlog entries by day and assign to DTR fields
+            function assignAttLogToDTR(entries) {
+                const grouped = {};
+
+                entries.forEach(entry => {
+                    if (!grouped[entry.day]) {
+                        grouped[entry.day] = [];
+                    }
+                    grouped[entry.day].push(entry);
+                });
+
+                Object.keys(grouped).forEach(day => {
+                    const dayEntries = grouped[day];
+
+                    dayEntries.forEach(entry => {
+                        let targetDay = parseInt(day, 10);
+                        const isAM = entry.hours < 12;
+
+                        if (isAM) {
+                            if (!entry.isOut) {
+                                setDTRValue(targetDay, 'am-in', entry.timeStr);
+                            } else {
+                                setDTRValue(targetDay, 'am-out', entry.timeStr);
+                            }
+                        } else {
+                            if (!entry.isOut) {
+                                setDTRValue(targetDay, 'pm-in', entry.timeStr);
+                            } else {
+                                setDTRValue(targetDay, 'pm-out', entry.timeStr);
+                            }
+                        }
+                    });
+                });
+            }
+
+            // Set value for a specific DTR input
+            function setDTRValue(day, type, value) {
+                const input = document.querySelector(`.time-input[data-day="${day}"][data-type="${type}"]`);
+                if (input) {
+                    input.value = value;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+
+            // Generate DTR
+            function runGenerateDTR() {
+                const name = document.getElementById('inputName').value.trim();
+                const project = document.getElementById('inputProject').value.trim();
+                const position = document.getElementById('inputPosition').value.trim();
+                const department = document.getElementById('inputDepartment').value.trim();
+                const month = document.getElementById('inputMonth').value.trim();
+                const schedule = document.getElementById('inputSchedule').value;
+                const firstDay = document.getElementById('inputFirstDay').value;
+                const dayOff = document.getElementById('inputDayOff').value;
+                const timekeeper = document.getElementById('inputTimekeeper').value.trim();
+                const sss = document.getElementById('inputSSS').value.trim();
+                const tin = document.getElementById('inputTIN').value.trim();
+                const atm = document.getElementById('inputATM').value.trim();
+                const approvedBy = document.getElementById('inputApprovedBy').value.trim();
+                const attLog = document.getElementById('inputAttLog').value.trim();
+
+                if (!name || !project || !position || !department || !month) {
+                    alert('Please fill in all required fields (Name, Project, Position, Department, Month)');
+                    return;
+                }
+
+                employeeData = { name, project, position, department, month, schedule, firstDay, dayOff, timekeeper, sss, tin, atm, approvedBy, attLog };
+
+                document.getElementById('displayName').value = name;
+                document.getElementById('displayProject').value = project;
+                document.getElementById('displayPosition').value = position;
+                document.getElementById('displayDepartment').value = department;
+                document.getElementById('displayMonth').value = month;
+                document.getElementById('displaySchedule').value = scheduleTo24Hr(schedule);
+                document.getElementById('displayDayOff').value = document.getElementById('inputDayOff').options[document.getElementById('inputDayOff').selectedIndex].text;
+                document.getElementById('displayTimekeeper').textContent = timekeeper || '-';
+                document.getElementById('displaySSS').textContent = sss || '-';
+                document.getElementById('displayTIN').textContent = tin || '-';
+                document.getElementById('displayATM').textContent = atm || '-';
+                document.getElementById('displayApprovedBy').textContent = approvedBy || '-';
+                document.getElementById('displaySignature').textContent = name;
+
+                document.getElementById('sidebarEmpName').textContent = name || 'Employee';
+                document.getElementById('sidebarEmpRole').textContent = position || '';
+
+                document.getElementById('headerEmpName').textContent = name;
+                document.getElementById('headerEmpPosition').textContent = position;
+                document.getElementById('headerEmpProject').textContent = project;
+                const periodStart = currentRange === 1 ? 1 : 17;
+                const periodEnd = currentRange === 1 ? 16 : 31;
+                document.getElementById('headerPeriod').textContent = month + ' ' + periodStart + '–' + periodEnd + ', ' + new Date().getFullYear();
+
+                dtrGenerateSection.style.display = 'none';
+                dtrSection.classList.remove('hidden');
+
+                generateTableRows();
+
+                if (attLog) {
+                    const entries = parseAttLog(attLog);
+                    if (entries.length > 0) {
+                        assignAttLogToDTR(entries);
+                    }
+                }
+
+                for (let i = 1; i <= 31; i++) {
+                    calculateDayHours(i);
+                }
+                calculateTotals();
+                initOtForm();
+            }
+
+            generateBtn.addEventListener('click', function() {
+                runGenerateDTR();
+                switchPanel('dtr');
+            });
+
+            generateBtnDtr.addEventListener('click', function() {
+                runGenerateDTR();
+            });
+
+            // Edit button - restore form data
+            editBtn.addEventListener('click', function() {
+                if (employeeData.name) {
+                    document.getElementById('inputName').value = employeeData.name || '';
+                    document.getElementById('inputProject').value = employeeData.project || '';
+                    document.getElementById('inputPosition').value = employeeData.position || '';
+                    document.getElementById('inputDepartment').value = employeeData.department || '';
+                    document.getElementById('inputMonth').value = employeeData.month || '';
+                    document.getElementById('inputSchedule').value = employeeData.schedule || '8:00 AM - 5:00 PM';
+                    document.getElementById('inputFirstDay').value = employeeData.firstDay || '0';
+                    document.getElementById('inputDayOff').value = employeeData.dayOff || '0';
+                    document.getElementById('inputTimekeeper').value = employeeData.timekeeper || '';
+                    document.getElementById('inputSSS').value = employeeData.sss || '';
+                    document.getElementById('inputTIN').value = employeeData.tin || '';
+                    document.getElementById('inputATM').value = employeeData.atm || '';
+                    document.getElementById('inputApprovedBy').value = employeeData.approvedBy || '';
+                    document.getElementById('inputAttLog').value = employeeData.attLog || '';
+                    updateAttLogPreview();
+                }
+                dtrSection.classList.add('hidden');
+                dtrGenerateSection.style.display = '';
+                // Navigate to DTR tab
+                switchPanel('dtr');
+            });
+
+            // Generate all 31 rows
+            function generateTableRows() {
+                dtrBody.innerHTML = '';
+
+                for (let i = 1; i <= 31; i++) {
+                    dtrBody.appendChild(createRow(i));
+                }
+
+                document.querySelectorAll('.time-input').forEach(input => {
+                    input.addEventListener('change', handleTimeChange);
+                    input.addEventListener('input', handleTimeChange);
+                });
+
+                enableEditableCells(dtrBody);
+                applyToggle();
+                applyRestDays();
+            }
+
+            // Create a single row
+            function createRow(day) {
+                const row = document.createElement('tr');
+                row.setAttribute('data-day', day);
+
+                row.innerHTML = `
+                    <td class="day-number">${day}</td>
+                    <td><input type="text" class="time-input" data-day="${day}" data-type="am-in"></td>
+                    <td><input type="text" class="time-input" data-day="${day}" data-type="am-out"></td>
+                    <td><input type="text" class="time-input" data-day="${day}" data-type="pm-in"></td>
+                    <td><input type="text" class="time-input" data-day="${day}" data-type="pm-out"></td>
+                    <td class="regular-hours" data-day="${day}"></td>
+                    <td><input type="text" class="time-input" data-day="${day}" data-type="ot-in"></td>
+                    <td><input type="text" class="time-input" data-day="${day}" data-type="ot-out"></td>
+                    <td class="ot-hours" data-day="${day}"></td>
+                    <td><input type="text" class="time-input" data-day="${day}" data-type="sun-am"></td>
+                    <td><input type="text" class="time-input" data-day="${day}" data-type="sun-pm"></td>
+                    <td class="sun-hours" data-day="${day}"></td>
+                `;
+
+                return row;
+            }
+
+            // Apply rest days based on day off selection
+            function applyRestDays() {
+                const rows = dtrBody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const day = parseInt(row.getAttribute('data-day'));
+                    const restDay = isRestDay(day);
+
+                    row.classList.toggle('rest-day-row', restDay);
+
+                    const existingLabel = row.querySelector('.rest-day-label');
+                    if (restDay && !existingLabel) {
+                        const cells = row.querySelectorAll('td');
+                        // Clear time inputs and disable
+                        for (let i = 1; i <= 4; i++) {
+                            const input = cells[i]?.querySelector('input');
+                            if (input) {
+                                input.value = '';
+                                input.disabled = true;
+                            }
+                        }
+                        // Show REST DAY label spanning across PM columns, remove extra cell
+                        cells[3].innerHTML = '<span class="rest-day-label">REST DAY</span>';
+                        cells[3].colSpan = 2;
+                        cells[4].style.display = 'none';
+                        // Clear hours cells
+                        cells[5].textContent = '';
+                        cells[8].textContent = '';
+                        cells[11].textContent = '';
+                        enableEditableCells(row);
+                        // Disable OT and Sunday inputs
+                        for (let i = 6; i <= 11; i++) {
+                            const input = cells[i]?.querySelector('input');
+                            if (input) {
+                                input.value = '';
+                                input.disabled = true;
+                            }
+                        }
+                    } else if (!restDay && existingLabel) {
+                        const cells = row.querySelectorAll('td');
+                        cells[3].colSpan = 1;
+                        cells[4].style.display = '';
+                        existingLabel.remove();
+                        cells[3].innerHTML = '<input type="text" class="time-input" data-day="' + day + '" data-type="pm-in">';
+                        // Re-enable all inputs
+                        for (let i = 1; i <= 11; i++) {
+                            const input = cells[i]?.querySelector('input');
+                            if (input) {
+                                input.disabled = false;
+                            }
+                        }
+                        // Reset hours
+                        cells[5].textContent = '';
+                        cells[8].textContent = '';
+                        cells[11].textContent = '';
+                        // Re-add event listeners
+                        cells[3].querySelector('input')?.addEventListener('change', handleTimeChange);
+                        cells[3].querySelector('input')?.addEventListener('input', handleTimeChange);
+                        enableEditableCells(row);
+                    }
+                });
+                calculateTotals();
+            }
+
+            // Apply toggle to show/hide rows
+            function applyToggle() {
+                const rows = dtrBody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const day = parseInt(row.getAttribute('data-day'));
+                    if (currentRange === 1) {
+                        row.classList.toggle('row-hidden', day > 16);
+                    } else {
+                        row.classList.toggle('row-hidden', day < 16);
+                    }
+                });
+
+                // Update header period display
+                const periodStart = currentRange === 1 ? 1 : 17;
+                const periodEnd = currentRange === 1 ? 16 : 31;
+                const month = document.getElementById('inputMonth').value.trim();
+                document.getElementById('headerPeriod').textContent = month + ' ' + periodStart + '–' + periodEnd + ', ' + new Date().getFullYear();
+
+                calculateTotals();
+            }
+
+            // Handle 0.5 OT toggle
+            document.getElementById('includeHalfOT').addEventListener('change', function() {
+                for (let i = 1; i <= 31; i++) {
+                    calculateDayHours(i);
+                }
+                calculateTotals();
+            });
+
+            // Handle time input changes
+            function handleTimeChange(e) {
+                const input = e.target;
+                const day = parseInt(input.getAttribute('data-day'));
+                const type = input.getAttribute('data-type');
+
+                formatTimeInput(input);
+
+                calculateDayHours(day);
+                // If AM OUT changed, recalculate previous day (overnight shift)
+                if (type === 'am-out' && day > 1) {
+                    calculateDayHours(day - 1);
+                }
+                calculateTotals();
+            }
+
+            // Format time input to HH:MM
+            function formatTimeInput(input) {
+                let value = input.value.replace(/[^0-9:]/g, '');
+
+                if (value.length === 2 && !value.includes(':')) {
+                    value = value + ':';
+                }
+
+                if (value.length > 5) {
+                    value = value.substring(0, 5);
+                }
+
+                input.value = value;
+            }
+
+            // Parse time string to minutes
+            function parseTime(timeStr) {
+                if (!timeStr || timeStr.trim() === '') return null;
+
+                const parts = timeStr.split(':');
+                if (parts.length !== 2) return null;
+
+                const hours = parseInt(parts[0], 10);
+                const minutes = parseInt(parts[1], 10);
+
+                if (isNaN(hours) || isNaN(minutes)) return null;
+                if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+
+                return hours * 60 + minutes;
+            }
+
+            // Get schedule end time in minutes
+            function getScheduleEndTime() {
+                const schedule = document.getElementById('inputSchedule').value;
+                if (schedule === '6:00 AM - 3:00 PM') return 15 * 60;
+                if (schedule === '7:00 AM - 4:00 PM') return 16 * 60;
+                if (schedule === '8:00 AM - 5:00 PM') return 17 * 60;
+                if (schedule === '2:00 PM - 11:00 PM') return 23 * 60;
+                if (schedule === '11:00 PM - 8:00 AM') return 8 * 60;
+                return 17 * 60;
+            }
+
+            // Get schedule start time in minutes
+            function getScheduleStartTime() {
+                const schedule = document.getElementById('inputSchedule').value;
+                if (schedule === '6:00 AM - 3:00 PM') return 6 * 60;
+                if (schedule === '7:00 AM - 4:00 PM') return 7 * 60;
+                if (schedule === '8:00 AM - 5:00 PM') return 8 * 60;
+                if (schedule === '2:00 PM - 11:00 PM') return 14 * 60;
+                if (schedule === '11:00 PM - 8:00 AM') return 23 * 60;
+                return 8 * 60;
+            }
+
+            // Format minutes to HH:MM
+            function formatTime(mins) {
+                const h = Math.floor(mins / 60);
+                const m = mins % 60;
+                return h.toString().padStart(2, '0') + ':' + m.toString().padStart(2, '0');
+            }
+
+            // Calculate hours for a specific day
+            function calculateDayHours(day) {
+                const getInputValue = (type, dayOffset) => {
+                    const d = day + (dayOffset || 0);
+                    const input = document.querySelector(`.time-input[data-day="${d}"][data-type="${type}"]`);
+                    return input ? input.value : '';
+                };
+
+                const schedule = document.getElementById('inputSchedule').value;
+                const scheduleStartTime = getScheduleStartTime();
+                const scheduleEndTime = getScheduleEndTime();
+
+                const amIn = parseTime(getInputValue('am-in'));
+                const amOut = parseTime(getInputValue('am-out'));
+                const pmIn = parseTime(getInputValue('pm-in'));
+                const pmOut = parseTime(getInputValue('pm-out'));
+
+                let regularMinutes = 0;
+                if (amIn !== null && amOut !== null) regularMinutes += amOut - amIn;
+
+                // Overnight shift: calculate from pmIn to next day amOut
+                if (schedule === '11:00 PM - 8:00 AM' && pmIn !== null) {
+                    const nextAmOut = parseTime(getInputValue('am-out', 1));
+                    if (nextAmOut !== null) {
+                        regularMinutes = (24 * 60 - pmIn) + nextAmOut;
+                    }
+                } else if (pmIn !== null && pmOut !== null) {
+                    regularMinutes += pmOut - pmIn;
+                }
+
+                const regularHours = Math.min(regularMinutes / 60, 8);
+                document.querySelector(`.regular-hours[data-day="${day}"]`).textContent =
+                    regularMinutes > 0 ? Math.floor(regularHours) : '';
+
+                // OT calculation: Early OT + Late OT
+                function toOTHours(minutes) {
+                    if (minutes < 30) return 0;
+                    if (document.getElementById('includeHalfOT').checked) {
+                        return Math.floor(minutes / 30) * 0.5;
+                    } else {
+                        return Math.floor(minutes / 60);
+                    }
+                }
+
+                let earlyOtMinutes = 0;
+                let lateOtMinutes = 0;
+                let autoOtIn = null;
+                let autoOtOut = null;
+
+                if (schedule === '11:00 PM - 8:00 AM') {
+                    const nextAmOut = parseTime(getInputValue('am-out', 1));
+                    // Early OT: actual PM IN before 11 PM
+                    if (pmIn !== null && pmIn < scheduleStartTime) {
+                        earlyOtMinutes = scheduleStartTime - pmIn;
+                        autoOtIn = pmIn;
+                    }
+                    // Late OT: actual AM OUT after 8 AM next day
+                    if (pmIn !== null && nextAmOut !== null && nextAmOut > scheduleEndTime) {
+                        lateOtMinutes = nextAmOut - scheduleEndTime;
+                        autoOtOut = nextAmOut;
+                    }
+                    // Set OT IN: use actual early IN if present, otherwise use schedule end time
+                    if (autoOtIn === null && autoOtOut !== null) {
+                        autoOtIn = scheduleEndTime;
+                    }
+                    // Early OT only: OT OUT = schedule end time
+                    if (autoOtIn !== null && autoOtOut === null) {
+                        autoOtOut = scheduleEndTime;
+                    }
+                } else {
+                    // Early OT: actual IN before scheduled start
+                    const actualIn = schedule === '2:00 PM - 11:00 PM' ? pmIn : amIn;
+                    if (actualIn !== null && actualIn < scheduleStartTime) {
+                        earlyOtMinutes = scheduleStartTime - actualIn;
+                        autoOtIn = actualIn;
+                    }
+                    // Late OT: actual OUT after scheduled end
+                    const actualOut = pmOut;
+                    if (actualOut !== null && actualOut > scheduleEndTime) {
+                        lateOtMinutes = actualOut - scheduleEndTime;
+                        autoOtOut = actualOut;
+                    }
+                    // Set OT IN: use actual early IN if present, otherwise use schedule end time
+                    if (autoOtIn === null && autoOtOut !== null) {
+                        autoOtIn = scheduleEndTime;
+                    }
+                    // Early OT only: OT OUT = schedule end time
+                    if (autoOtIn !== null && autoOtOut === null) {
+                        autoOtOut = scheduleEndTime;
+                    }
+                }
+
+                let otHours = toOTHours(earlyOtMinutes) + toOTHours(lateOtMinutes);
+
+                // Set or clear OT inputs based on OT hours
+                const otInInput = document.querySelector(`.time-input[data-day="${day}"][data-type="ot-in"]`);
+                const otOutInput = document.querySelector(`.time-input[data-day="${day}"][data-type="ot-out"]`);
+                if (otHours > 0 && autoOtIn !== null && autoOtOut !== null) {
+                    if (otInInput && !otInInput.value) otInInput.value = formatTime(autoOtIn);
+                    if (otOutInput && !otOutInput.value) otOutInput.value = formatTime(autoOtOut);
+                } else {
+                    if (otInInput) otInInput.value = '';
+                    if (otOutInput) otOutInput.value = '';
+                }
+
+                document.querySelector(`.ot-hours[data-day="${day}"]`).textContent =
+                    otHours > 0 ? otHours.toFixed(1) : '';
+
+                const sunAm = parseTime(getInputValue('sun-am'));
+                const sunPm = parseTime(getInputValue('sun-pm'));
+
+                let sunMinutes = 0;
+                if (sunAm !== null && sunPm !== null) sunMinutes = sunPm - sunAm;
+
+                const sunHours = sunMinutes / 60;
+                document.querySelector(`.sun-hours[data-day="${day}"]`).textContent =
+                    sunHours > 0 ? sunHours.toFixed(1) : '';
+            }
+
+            // Calculate totals for visible range only
+            function calculateTotals() {
+                let totalReg = 0, totalOT = 0, totalSun = 0, days = 0;
+
+                const start = currentRange === 1 ? 1 : 16;
+                const end = currentRange === 1 ? 16 : 31;
+
+                for (let i = start; i <= end; i++) {
+                    const reg = parseFloat(document.querySelector(`.regular-hours[data-day="${i}"]`).textContent) || 0;
+                    const ot = parseFloat(document.querySelector(`.ot-hours[data-day="${i}"]`).textContent) || 0;
+                    const sun = parseFloat(document.querySelector(`.sun-hours[data-day="${i}"]`).textContent) || 0;
+
+                    totalReg += reg;
+                    totalOT += ot;
+                    totalSun += sun;
+                    if (reg > 0 || ot > 0 || sun > 0) days++;
+                }
+
+                document.getElementById('totalRegularHours').textContent = totalReg > 0 ? totalReg.toFixed(1) : '';
+                document.getElementById('totalOvertimeHours').textContent = totalOT > 0 ? totalOT.toFixed(1) : '';
+                document.getElementById('totalSundayHours').textContent = totalSun > 0 ? totalSun.toFixed(1) : '';
+                document.getElementById('totalDays').textContent = days > 0 ? days : '';
+
+                // Update summary cards
+                document.getElementById('summaryRegHours').textContent = totalReg > 0 ? totalReg.toFixed(1) : '0';
+                document.getElementById('summaryOTHours').textContent = totalOT > 0 ? totalOT.toFixed(1) : '0';
+                document.getElementById('summarySunHours').textContent = totalSun > 0 ? totalSun.toFixed(1) : '0';
+                document.getElementById('summaryDays').textContent = days > 0 ? days : '0';
+            }
+
+            // Print DTR
+            printBtn.addEventListener('click', function() {
+                document.body.classList.add('printing-dtr');
+                window.print();
+                document.body.classList.remove('printing-dtr');
+            });
+
+            // Sidebar Navigation
+            const sidebarItems = document.querySelectorAll('.sidebar-nav-item[data-nav]');
+            const panels = document.querySelectorAll('.workspace-panel');
+            const subItems = document.querySelectorAll('.sidebar-nav-item[data-nav="dtr1"], .sidebar-nav-item[data-nav="dtr2"]');
+
+            function switchPanel(navId) {
+                panels.forEach(p => p.classList.remove('active'));
+                sidebarItems.forEach(b => b.classList.remove('active'));
+                subItems.forEach(b => b.classList.remove('active'));
+
+                const panelMap = { 'dtr': 'dtrTab', 'dtr1': 'dtrTab', 'dtr2': 'dtrTab', 'attlog': 'attlogTab', 'ot': 'otFormTab', 'settings': 'settingsTab', 'printcenter': 'printCenterTab' };
+                const panelId = panelMap[navId];
+                if (panelId) {
+                    document.getElementById(panelId).classList.add('active');
+                }
+
+                const activeBtn = document.querySelector(`.sidebar-nav-item[data-nav="${navId}"]`);
+                if (activeBtn) activeBtn.classList.add('active');
+
+                // For dtr sub-items, also highlight the parent DTR nav and the specific sub
+                if (navId === 'dtr1' || navId === 'dtr2') {
+                    document.querySelector('.sidebar-nav-item[data-nav="dtr"]').classList.add('active');
+                    document.querySelector(`.sidebar-nav-item[data-nav="${navId}"]`).classList.add('active');
+                }
+
+                // Auto-load OT data when switching to OT tab
+                if (panelId === 'otFormTab') {
+                    loadOtFromDTR();
+                }
+            }
+
+            sidebarItems.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const nav = this.getAttribute('data-nav');
+                    switchPanel(nav);
+                });
+            });
+
+            subItems.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const nav = this.getAttribute('data-nav');
+                    const range = nav === 'dtr1' ? 1 : 2;
+                    currentRange = range;
+                    applyToggle();
+                    switchPanel(nav);
+                });
+            });
+
+            // OT Request Form - Initialize rows
+            const otFormBody = document.getElementById('otFormBody');
+
+            // Convert schedule string to 24-hour format
+            function scheduleTo24Hr(schedule) {
+                const map = {
+                    '6:00 AM - 3:00 PM': '06:00 - 15:00',
+                    '7:00 AM - 4:00 PM': '07:00 - 16:00',
+                    '8:00 AM - 5:00 PM': '08:00 - 17:00',
+                    '2:00 PM - 11:00 PM': '14:00 - 23:00',
+                    '11:00 PM - 8:00 AM': '23:00 - 08:00'
+                };
+                return map[schedule] || schedule;
+            }
+
+            function getSchedTimes() {
+                const s = document.getElementById('inputSchedule').value;
+                if (s === '6:00 AM - 3:00 PM') return { from: '06:00', to: '15:00' };
+                if (s === '7:00 AM - 4:00 PM') return { from: '07:00', to: '16:00' };
+                if (s === '8:00 AM - 5:00 PM') return { from: '08:00', to: '17:00' };
+                if (s === '2:00 PM - 11:00 PM') return { from: '14:00', to: '23:00' };
+                if (s === '11:00 PM - 8:00 AM') return { from: '23:00', to: '08:00' };
+                return { from: '', to: '' };
+            }
+
+            function initOtForm() {
+                const m = document.getElementById('inputMonth').value.trim();
+                const sd = currentRange === 1 ? 1 : 17;
+                const ed = currentRange === 1 ? 16 : 31;
+
+                const monthParts = m.split(' ');
+                const monthName = monthParts[0];
+                const year = monthParts[1] || new Date().getFullYear();
+
+                document.getElementById('otDispName').textContent = document.getElementById('displayName').value;
+                document.getElementById('otDispProject').textContent = document.getElementById('displayProject').value;
+                document.getElementById('otDispDept').textContent = document.getElementById('displayDepartment').value;
+                document.getElementById('otDispDate').textContent = m + ' ' + sd + '-' + ed;
+
+                // Fetch Approved By from DTR
+                document.getElementById('otApprovedName').textContent = document.getElementById('displayApprovedBy').textContent || '';
+                document.getElementById('otApprovedPosition').textContent = document.getElementById('displayDepartment').value || '';
+                document.getElementById('otApprovedProject').textContent = document.getElementById('displayProject').value || '';
+
+                otFormBody.innerHTML = '';
+            }
+
+            // OT Form auto-calculation
+            function otParseTime(str) {
+                if (!str) return null;
+                str = str.trim();
+                const match24 = str.match(/^(\d{1,2}):(\d{2})$/);
+                if (match24) {
+                    return parseInt(match24[1]) * 60 + parseInt(match24[2]);
+                }
+                const match12 = str.toUpperCase().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+                if (!match12) return null;
+                let h = parseInt(match12[1]);
+                const m = parseInt(match12[2]);
+                const ap = match12[3];
+                if (ap === 'AM' && h === 12) h = 0;
+                if (ap === 'PM' && h !== 12) h += 12;
+                return h * 60 + m;
+            }
+
+            function otToOTHours(minutes) {
+                if (minutes < 30) return 0;
+                if (document.getElementById('includeHalfOT').checked) {
+                    return Math.floor(minutes / 30) * 0.5;
+                }
+                return Math.floor(minutes / 60);
+            }
+
+            function otCalcTotal(day) {
+                const fromInput = otFormBody.querySelector('.ot-from[data-day="' + day + '"]');
+                const toInput = otFormBody.querySelector('.ot-to[data-day="' + day + '"]');
+                const totalCell = otFormBody.querySelector('.ot-total-cell[data-day="' + day + '"]');
+
+                const actualIn = otParseTime(fromInput ? fromInput.value : '');
+                const actualOut = otParseTime(toInput ? toInput.value : '');
+
+                if (actualIn === null || actualOut === null) {
+                    totalCell.textContent = '';
+                    return;
+                }
+
+                const sched = document.getElementById('inputSchedule').value;
+                let schedStart, schedEnd;
+                if (sched === '6:00 AM - 3:00 PM') { schedStart = 360; schedEnd = 900; }
+                else if (sched === '7:00 AM - 4:00 PM') { schedStart = 420; schedEnd = 960; }
+                else if (sched === '8:00 AM - 5:00 PM') { schedStart = 480; schedEnd = 1020; }
+                else if (sched === '2:00 PM - 11:00 PM') { schedStart = 840; schedEnd = 1380; }
+                else { schedStart = 1380; schedEnd = 480; }
+
+                let earlyOt = 0, lateOt = 0;
+
+                if (sched === '11:00 PM - 8:00 AM') {
+                    if (actualIn < schedStart) earlyOt = schedStart - actualIn;
+                    if (actualOut > schedEnd && actualOut < 720) lateOt = actualOut - schedEnd;
+                } else {
+                    if (actualIn < schedStart) earlyOt = schedStart - actualIn;
+                    if (actualOut > schedEnd) lateOt = actualOut - schedEnd;
+                }
+
+                const totalOT = otToOTHours(earlyOt) + otToOTHours(lateOt);
+                totalCell.textContent = totalOT > 0 ? totalOT.toFixed(1) : '';
+            }
+
+            otFormBody.addEventListener('input', function(e) {
+                if (e.target.classList.contains('ot-from') || e.target.classList.contains('ot-to')) {
+                    otCalcTotal(e.target.getAttribute('data-day'));
+                }
+            });
+
+            // Shared function to load OT data from DTR
+            function loadOtFromDTR() {
+                initOtForm();
+
+                const m = document.getElementById('inputMonth').value.trim();
+                const sd = 1;
+                const ed = 31;
+                const dateStart = currentRange === 1 ? 1 : 17;
+                const dateEnd = currentRange === 1 ? 16 : 31;
+                const st = getSchedTimes();
+                const monthParts = m.split(' ');
+                const monthName = monthParts[0];
+                const year = monthParts[1] || new Date().getFullYear();
+
+                let totalOT = 0;
+
+                for (let day = sd; day <= ed; day++) {
+                    const otInEl = document.querySelector('.time-input[data-day="' + day + '"][data-type="ot-in"]');
+                    const otOutEl = document.querySelector('.time-input[data-day="' + day + '"][data-type="ot-out"]');
+                    const otHoursEl = document.querySelector('.ot-hours[data-day="' + day + '"]');
+                    const otIn = otInEl ? otInEl.value : '';
+                    const otOut = otOutEl ? otOutEl.value : '';
+                    const otHrs = otHoursEl ? otHoursEl.textContent : '';
+
+                    if (!otHrs || otHrs === '0' || otHrs === '0.0') continue;
+
+                    const hrs = parseFloat(otHrs);
+                    totalOT += hrs;
+
+                    const tr = document.createElement('tr');
+                    const dateStr = monthName + ' ' + day + ', ' + year;
+                    tr.innerHTML =
+                        '<td><input type="text" value="' + dateStr + '" class="ot-date"></td>' +
+                        '<td><input type="text" class="ot-type" value="Regular"></td>' +
+                        '<td><input type="text" class="ot-desc"></td>' +
+                        '<td><input type="text" class="ot-reg-from" value="' + st.from + '"></td>' +
+                        '<td><input type="text" class="ot-reg-to" value="' + st.to + '"></td>' +
+                        '<td><input type="text" class="ot-from" data-day="' + day + '" value="' + otIn + '"></td>' +
+                        '<td><input type="text" class="ot-to" data-day="' + day + '" value="' + otOut + '"></td>' +
+                        '<td class="ot-total-cell" data-day="' + day + '">' + otHrs + '</td>';
+                    otFormBody.appendChild(tr);
+                }
+
+                // Add total row
+                const totalTr = document.createElement('tr');
+                totalTr.innerHTML = '<td colspan="7" style="text-align:right;font-weight:bold;">TOTAL O.T. HOURS:</td>' +
+                    '<td style="font-weight:bold;">' + (totalOT > 0 ? totalOT.toFixed(1) : '') + '</td>';
+                otFormBody.appendChild(totalTr);
+
+                enableEditableCells(otFormBody);
+
+                // Populate header info
+                document.getElementById('otHeaderName').textContent = document.getElementById('inputName').value || '';
+                document.getElementById('otHeaderProject').textContent = document.getElementById('inputProject').value || '';
+                document.getElementById('otHeaderDept').textContent = document.getElementById('inputDepartment').value || '';
+            }
+
+            // Load OT from DTR button
+            document.getElementById('loadOtBtn').addEventListener('click', function() {
+                try {
+                    loadOtFromDTR();
+                } catch (err) {
+                    console.error('Load OT error:', err);
+                    alert('Error loading OT: ' + err.message);
+                }
+            });
+
+            // Auto-sync DTR OT changes to OT Request Form
+            function syncOtToForm() {
+                if (!document.getElementById('otFormTab').classList.contains('active')) return;
+                try {
+                    loadOtFromDTR();
+                } catch(e) {}
+            }
+
+            // Hook into DTR time changes
+            document.addEventListener('input', function(e) {
+                if (e.target.classList.contains('time-input')) {
+                    setTimeout(syncOtToForm, 50);
+                }
+            });
+
+            // Print OT Request Form
+            document.getElementById('printOtBtn').addEventListener('click', function() {
+                document.body.classList.add('printing-ot');
+                window.print();
+                document.body.classList.remove('printing-ot');
+            });
+
+            // Print AttLog
+            document.getElementById('printAttLogBtn').addEventListener('click', function() {
+                const logText = attLogTextarea.value.trim();
+                if (!logText) { alert('No attlog data to print.'); return; }
+
+                const printWin = window.open('', '_blank', 'width=600,height=800');
+                let rows = '';
+                const lines = logText.split('\n');
+                lines.forEach(function(line) {
+                    line = line.trim();
+                    if (!line) return;
+                    const parts = line.split(/\s+/);
+                    let cells = '';
+                    parts.forEach(function(p) {
+                        cells += '<td style="padding:2px 12px;white-space:nowrap;font-family:\'Courier New\',monospace;font-size:12px;">' + p + '</td>';
+                    });
+                    rows += '<tr>' + cells + '</tr>';
+                });
+
+                printWin.document.write('<!DOCTYPE html><html><head><title>AttLog</title></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;"><table style="border-collapse:collapse;">' + rows + '</table>
+<script>
+/* DTR_LOCAL_STORAGE_PERSISTENCE_V1
+   Persistence only: saves and restores existing form/table state in browser localStorage.
+   No existing calculations, layout, formulas, or print styles are changed.
+*/
+(function () {
+    const STORAGE_KEY = 'dtr_app_state_v1';
+
+    function getElementKey(el) {
+        if (el.id) return 'id:' + el.id;
+
+        if (el.classList.contains('time-input')) {
+            return 'time:' + (el.dataset.day || '') + ':' + (el.dataset.type || '');
+        }
+
+        if (el.classList.contains('ot-from') || el.classList.contains('ot-to')) {
+            return 'ot:' + el.className + ':' + (el.dataset.day || '');
+        }
+
+        if (el.classList.contains('ot-date') ||
+            el.classList.contains('ot-type') ||
+            el.classList.contains('ot-desc') ||
+            el.classList.contains('ot-reg-from') ||
+            el.classList.contains('ot-reg-to')) {
+            const row = el.closest('tr');
+            const inputs = row ? row.querySelectorAll('input') : [];
+            return 'ot-row:' + Array.from(inputs).indexOf(el);
+        }
+
+        const controls = Array.from(document.querySelectorAll('input, select, textarea'));
+        return 'control-index:' + controls.indexOf(el);
+    }
+
+    function collectState() {
+        const state = {
+            version: 1,
+            savedAt: new Date().toISOString(),
+            controls: {},
+            editables: {},
+            activeNav: null,
+            dtrGenerated: false
+        };
+
+        document.querySelectorAll('input, select, textarea').forEach(function (el) {
+            const key = getElementKey(el);
+            if (!key || key === 'control-index:-1') return;
+
+            state.controls[key] = {
+                value: el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value,
+                checked: el.type === 'checkbox' || el.type === 'radio' ? el.checked : undefined,
+                type: el.type
+            };
+        });
+
+        document.querySelectorAll('[contenteditable="true"]').forEach(function (el, index) {
+            const key = el.id ? 'id:' + el.id : 'editable-index:' + index;
+            state.editables[key] = el.innerHTML;
+        });
+
+        const active = document.querySelector('.sidebar-nav-item.active[data-nav]');
+        if (active) state.activeNav = active.getAttribute('data-nav');
+
+        state.dtrGenerated = !!document.getElementById('dtrSection') &&
+                             !document.getElementById('dtrSection').classList.contains('hidden');
+
+        return state;
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+        } catch (e) {
+            console.warn('DTR localStorage save failed:', e);
+        }
+    }
+
+    function readState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            console.warn('DTR localStorage read failed:', e);
+            return null;
+        }
+    }
+
+    function restoreControls(state) {
+        if (!state || !state.controls) return;
+
+        document.querySelectorAll('input, select, textarea').forEach(function (el) {
+            const key = getElementKey(el);
+            const saved = state.controls[key];
+            if (!saved) return;
+
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                el.checked = !!saved.checked;
+            } else if (typeof saved.value !== 'undefined') {
+                el.value = saved.value;
+            }
+        });
+
+        document.querySelectorAll('[contenteditable="true"]').forEach(function (el, index) {
+            const key = el.id ? 'id:' + el.id : 'editable-index:' + index;
+            if (Object.prototype.hasOwnProperty.call(state.editables || {}, key)) {
+                el.innerHTML = state.editables[key];
+            }
+        });
+    }
+
+    function restoreAfterDTRGeneration(state) {
+        restoreControls(state);
+
+        // Recalculate existing DTR rows using the application's own logic.
+        document.querySelectorAll('.time-input').forEach(function (el) {
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+
+        // Re-save after the application's calculations have settled.
+        setTimeout(saveState, 50);
+    }
+
+    function restoreState() {
+        const state = readState();
+        if (!state) return;
+
+        // Restore settings/attendance data first.
+        restoreControls(state);
+
+        // Recreate the DTR rows if the previous session had already generated them.
+        if (state.dtrGenerated) {
+            const generateButton =
+                document.getElementById('generateBtnDtr') ||
+                document.getElementById('generateBtn');
+
+            if (generateButton) {
+                try {
+                    generateButton.click();
+                } catch (e) {}
+            }
+        }
+
+        setTimeout(function () {
+            // Restore the selected DTR period/navigation without changing any existing UI.
+            if (state.activeNav) {
+                const navButton = document.querySelector(
+                    '.sidebar-nav-item[data-nav="' + state.activeNav + '"]'
+                );
+                if (navButton) {
+                    try { navButton.click(); } catch (e) {}
+                }
+            }
+
+            // Dynamic DTR/OT elements now exist, so restore them again.
+            restoreAfterDTRGeneration(state);
+        }, 100);
+    }
+
+    document.addEventListener('input', function () {
+        clearTimeout(window.__dtrSaveTimer);
+        window.__dtrSaveTimer = setTimeout(saveState, 100);
+    }, true);
+
+    document.addEventListener('change', function () {
+        clearTimeout(window.__dtrSaveTimer);
+        window.__dtrSaveTimer = setTimeout(saveState, 50);
+    }, true);
+
+    document.addEventListener('click', function (e) {
+        const nav = e.target.closest && e.target.closest('.sidebar-nav-item[data-nav]');
+        if (nav) {
+            setTimeout(saveState, 100);
+        }
+    }, true);
+
+    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('pagehide', saveState);
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Let the original application initialize first.
+        setTimeout(restoreState, 150);
+    });
+})();
+</script>
+
+</body></html>');
+                printWin.document.close();
+                printWin.focus();
+                setTimeout(function() {
+                    printWin.print();
+                    printWin.close();
+                }, 300);
+            });
+
+            // Print All (3 pages) - uses current page, exact same styles as individual prints
+            document.getElementById('printAllBtn').addEventListener('click', function() {
+                // Save current state
+                const activePanel = document.querySelector('.workspace-panel.active');
+                const activeSidebar = document.querySelector('.sidebar-nav-item.active');
+
+                // Show all panels
+                document.querySelectorAll('.workspace-panel').forEach(function(p) { p.classList.add('active'); });
+
+                document.body.classList.add('printing-all');
+                window.print();
+                document.body.classList.remove('printing-all');
+
+                // Restore: hide all panels, then show only the previously active one
+                document.querySelectorAll('.workspace-panel').forEach(function(p) { p.classList.remove('active'); });
+                if (activePanel) activePanel.classList.add('active');
+                if (activeSidebar) activeSidebar.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
