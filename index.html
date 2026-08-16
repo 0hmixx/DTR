@@ -3640,7 +3640,40 @@
                     rows += '<tr>' + cells + '</tr>';
                 });
 
-                printWin.document.write('<!DOCTYPE html><html><head><title>AttLog</title></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;"><table style="border-collapse:collapse;">' + rows + '</table></body></html>');
+                printWin.document.write('<!DOCTYPE html><html><head><title>AttLog</title></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;"><table style="border-collapse:collapse;">' + rows + '</table>
+<script>
+/* Sync Approved By to DTR + OT */
+(function(){
+  function syncApprovedBy(){
+    const input = document.getElementById('inputApprovedBy');
+    if(!input) return;
+    const value = input.value || '-';
+
+    const dtr = document.getElementById('displayApprovedBy');
+    if(dtr) dtr.textContent = value;
+
+    const ot = document.getElementById('otApprovedName');
+    if(ot) ot.textContent = value;
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const input = document.getElementById('inputApprovedBy');
+    if(input){
+      input.addEventListener('input', syncApprovedBy);
+      input.addEventListener('change', syncApprovedBy);
+    }
+
+    ['generateBtn','generateBtnDtr'].forEach(id=>{
+      const btn = document.getElementById(id);
+      if(btn) btn.addEventListener('click', ()=>setTimeout(syncApprovedBy,50));
+    });
+
+    setTimeout(syncApprovedBy,100);
+  });
+})();
+</script>
+
+</body></html>');
                 printWin.document.close();
                 printWin.focus();
                 setTimeout(function() {
@@ -3794,5 +3827,38 @@
     document.addEventListener('DOMContentLoaded', function () { setTimeout(restoreState, 150); });
 })();
 </script>
+
+<script>
+/* Sync Approved By to DTR + OT */
+(function(){
+  function syncApprovedBy(){
+    const input = document.getElementById('inputApprovedBy');
+    if(!input) return;
+    const value = input.value || '-';
+
+    const dtr = document.getElementById('displayApprovedBy');
+    if(dtr) dtr.textContent = value;
+
+    const ot = document.getElementById('otApprovedName');
+    if(ot) ot.textContent = value;
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const input = document.getElementById('inputApprovedBy');
+    if(input){
+      input.addEventListener('input', syncApprovedBy);
+      input.addEventListener('change', syncApprovedBy);
+    }
+
+    ['generateBtn','generateBtnDtr'].forEach(id=>{
+      const btn = document.getElementById(id);
+      if(btn) btn.addEventListener('click', ()=>setTimeout(syncApprovedBy,50));
+    });
+
+    setTimeout(syncApprovedBy,100);
+  });
+})();
+</script>
+
 </body>
 </html>
