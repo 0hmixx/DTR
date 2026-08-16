@@ -3640,192 +3640,7 @@
                     rows += '<tr>' + cells + '</tr>';
                 });
 
-                printWin.document.write('<!DOCTYPE html><html><head><title>AttLog</title></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;"><table style="border-collapse:collapse;">' + rows + '</table>
-<script>
-/* DTR_LOCAL_STORAGE_PERSISTENCE_V1
-   Persistence only: saves and restores existing form/table state in browser localStorage.
-   No existing calculations, layout, formulas, or print styles are changed.
-*/
-(function () {
-    const STORAGE_KEY = 'dtr_app_state_v1';
-
-    function getElementKey(el) {
-        if (el.id) return 'id:' + el.id;
-
-        if (el.classList.contains('time-input')) {
-            return 'time:' + (el.dataset.day || '') + ':' + (el.dataset.type || '');
-        }
-
-        if (el.classList.contains('ot-from') || el.classList.contains('ot-to')) {
-            return 'ot:' + el.className + ':' + (el.dataset.day || '');
-        }
-
-        if (el.classList.contains('ot-date') ||
-            el.classList.contains('ot-type') ||
-            el.classList.contains('ot-desc') ||
-            el.classList.contains('ot-reg-from') ||
-            el.classList.contains('ot-reg-to')) {
-            const row = el.closest('tr');
-            const inputs = row ? row.querySelectorAll('input') : [];
-            return 'ot-row:' + Array.from(inputs).indexOf(el);
-        }
-
-        const controls = Array.from(document.querySelectorAll('input, select, textarea'));
-        return 'control-index:' + controls.indexOf(el);
-    }
-
-    function collectState() {
-        const state = {
-            version: 1,
-            savedAt: new Date().toISOString(),
-            controls: {},
-            editables: {},
-            activeNav: null,
-            dtrGenerated: false
-        };
-
-        document.querySelectorAll('input, select, textarea').forEach(function (el) {
-            const key = getElementKey(el);
-            if (!key || key === 'control-index:-1') return;
-
-            state.controls[key] = {
-                value: el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value,
-                checked: el.type === 'checkbox' || el.type === 'radio' ? el.checked : undefined,
-                type: el.type
-            };
-        });
-
-        document.querySelectorAll('[contenteditable="true"]').forEach(function (el, index) {
-            const key = el.id ? 'id:' + el.id : 'editable-index:' + index;
-            state.editables[key] = el.innerHTML;
-        });
-
-        const active = document.querySelector('.sidebar-nav-item.active[data-nav]');
-        if (active) state.activeNav = active.getAttribute('data-nav');
-
-        state.dtrGenerated = !!document.getElementById('dtrSection') &&
-                             !document.getElementById('dtrSection').classList.contains('hidden');
-
-        return state;
-    }
-
-    function saveState() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
-        } catch (e) {
-            console.warn('DTR localStorage save failed:', e);
-        }
-    }
-
-    function readState() {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-            console.warn('DTR localStorage read failed:', e);
-            return null;
-        }
-    }
-
-    function restoreControls(state) {
-        if (!state || !state.controls) return;
-
-        document.querySelectorAll('input, select, textarea').forEach(function (el) {
-            const key = getElementKey(el);
-            const saved = state.controls[key];
-            if (!saved) return;
-
-            if (el.type === 'checkbox' || el.type === 'radio') {
-                el.checked = !!saved.checked;
-            } else if (typeof saved.value !== 'undefined') {
-                el.value = saved.value;
-            }
-        });
-
-        document.querySelectorAll('[contenteditable="true"]').forEach(function (el, index) {
-            const key = el.id ? 'id:' + el.id : 'editable-index:' + index;
-            if (Object.prototype.hasOwnProperty.call(state.editables || {}, key)) {
-                el.innerHTML = state.editables[key];
-            }
-        });
-    }
-
-    function restoreAfterDTRGeneration(state) {
-        restoreControls(state);
-
-        // Recalculate existing DTR rows using the application's own logic.
-        document.querySelectorAll('.time-input').forEach(function (el) {
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-
-        // Re-save after the application's calculations have settled.
-        setTimeout(saveState, 50);
-    }
-
-    function restoreState() {
-        const state = readState();
-        if (!state) return;
-
-        // Restore settings/attendance data first.
-        restoreControls(state);
-
-        // Recreate the DTR rows if the previous session had already generated them.
-        if (state.dtrGenerated) {
-            const generateButton =
-                document.getElementById('generateBtnDtr') ||
-                document.getElementById('generateBtn');
-
-            if (generateButton) {
-                try {
-                    generateButton.click();
-                } catch (e) {}
-            }
-        }
-
-        setTimeout(function () {
-            // Restore the selected DTR period/navigation without changing any existing UI.
-            if (state.activeNav) {
-                const navButton = document.querySelector(
-                    '.sidebar-nav-item[data-nav="' + state.activeNav + '"]'
-                );
-                if (navButton) {
-                    try { navButton.click(); } catch (e) {}
-                }
-            }
-
-            // Dynamic DTR/OT elements now exist, so restore them again.
-            restoreAfterDTRGeneration(state);
-        }, 100);
-    }
-
-    document.addEventListener('input', function () {
-        clearTimeout(window.__dtrSaveTimer);
-        window.__dtrSaveTimer = setTimeout(saveState, 100);
-    }, true);
-
-    document.addEventListener('change', function () {
-        clearTimeout(window.__dtrSaveTimer);
-        window.__dtrSaveTimer = setTimeout(saveState, 50);
-    }, true);
-
-    document.addEventListener('click', function (e) {
-        const nav = e.target.closest && e.target.closest('.sidebar-nav-item[data-nav]');
-        if (nav) {
-            setTimeout(saveState, 100);
-        }
-    }, true);
-
-    window.addEventListener('beforeunload', saveState);
-    window.addEventListener('pagehide', saveState);
-
-    document.addEventListener('DOMContentLoaded', function () {
-        // Let the original application initialize first.
-        setTimeout(restoreState, 150);
-    });
-})();
-</script>
-
-</body></html>');
+                printWin.document.write('<!DOCTYPE html><html><head><title>AttLog</title></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;"><table style="border-collapse:collapse;">' + rows + '</table></body></html>');
                 printWin.document.close();
                 printWin.focus();
                 setTimeout(function() {
@@ -3854,5 +3669,130 @@
             });
         });
     </script>
+<script>
+/* DTR_LOCAL_STORAGE_PERSISTENCE_V1
+   Persistence only: saves and restores existing form/table state in browser localStorage.
+   No existing calculations, layout, formulas, or print styles are changed.
+*/
+(function () {
+    const STORAGE_KEY = 'dtr_app_state_v1';
+
+    function getElementKey(el) {
+        if (el.id) return 'id:' + el.id;
+        if (el.classList.contains('time-input')) {
+            return 'time:' + (el.dataset.day || '') + ':' + (el.dataset.type || '');
+        }
+        if (el.classList.contains('ot-from') || el.classList.contains('ot-to')) {
+            return 'ot:' + el.className + ':' + (el.dataset.day || '');
+        }
+        if (el.classList.contains('ot-date') || el.classList.contains('ot-type') ||
+            el.classList.contains('ot-desc') || el.classList.contains('ot-reg-from') ||
+            el.classList.contains('ot-reg-to')) {
+            const row = el.closest('tr');
+            const inputs = row ? row.querySelectorAll('input') : [];
+            return 'ot-row:' + Array.from(inputs).indexOf(el);
+        }
+        const controls = Array.from(document.querySelectorAll('input, select, textarea'));
+        return 'control-index:' + controls.indexOf(el);
+    }
+
+    function collectState() {
+        const state = { version: 1, savedAt: new Date().toISOString(), controls: {}, editables: {}, activeNav: null, dtrGenerated: false };
+        document.querySelectorAll('input, select, textarea').forEach(function (el) {
+            const key = getElementKey(el);
+            if (!key || key === 'control-index:-1') return;
+            state.controls[key] = {
+                value: el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value,
+                checked: el.type === 'checkbox' || el.type === 'radio' ? el.checked : undefined,
+                type: el.type
+            };
+        });
+        document.querySelectorAll('[contenteditable="true"]').forEach(function (el, index) {
+            const key = el.id ? 'id:' + el.id : 'editable-index:' + index;
+            state.editables[key] = el.innerHTML;
+        });
+        const active = document.querySelector('.sidebar-nav-item.active[data-nav]');
+        if (active) state.activeNav = active.getAttribute('data-nav');
+        state.dtrGenerated = !!document.getElementById('dtrSection') &&
+            !document.getElementById('dtrSection').classList.contains('hidden');
+        return state;
+    }
+
+    function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); }
+        catch (e) { console.warn('DTR localStorage save failed:', e); }
+    }
+
+    function readState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            console.warn('DTR localStorage read failed:', e);
+            return null;
+        }
+    }
+
+    function restoreControls(state) {
+        if (!state || !state.controls) return;
+        document.querySelectorAll('input, select, textarea').forEach(function (el) {
+            const saved = state.controls[getElementKey(el)];
+            if (!saved) return;
+            if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!saved.checked;
+            else if (typeof saved.value !== 'undefined') el.value = saved.value;
+        });
+        document.querySelectorAll('[contenteditable="true"]').forEach(function (el, index) {
+            const key = el.id ? 'id:' + el.id : 'editable-index:' + index;
+            if (Object.prototype.hasOwnProperty.call(state.editables || {}, key)) el.innerHTML = state.editables[key];
+        });
+    }
+
+    function restoreState() {
+        const state = readState();
+        if (!state) return;
+        restoreControls(state);
+
+        if (state.dtrGenerated) {
+            const generateButton = document.getElementById('generateBtnDtr') || document.getElementById('generateBtn');
+            if (generateButton) {
+                try { generateButton.click(); } catch (e) {}
+            }
+        }
+
+        setTimeout(function () {
+            restoreControls(state);
+            document.querySelectorAll('.time-input').forEach(function (el) {
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            if (state.activeNav) {
+                const navButton = document.querySelector('.sidebar-nav-item[data-nav="' + state.activeNav + '"]');
+                if (navButton) {
+                    try { navButton.click(); } catch (e) {}
+                }
+            }
+            setTimeout(saveState, 50);
+        }, 150);
+    }
+
+    document.addEventListener('input', function () {
+        clearTimeout(window.__dtrSaveTimer);
+        window.__dtrSaveTimer = setTimeout(saveState, 100);
+    }, true);
+
+    document.addEventListener('change', function () {
+        clearTimeout(window.__dtrSaveTimer);
+        window.__dtrSaveTimer = setTimeout(saveState, 50);
+    }, true);
+
+    document.addEventListener('click', function (e) {
+        const nav = e.target.closest && e.target.closest('.sidebar-nav-item[data-nav]');
+        if (nav) setTimeout(saveState, 100);
+    }, true);
+
+    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(restoreState, 150); });
+})();
+</script>
 </body>
 </html>
