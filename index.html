@@ -3640,40 +3640,7 @@
                     rows += '<tr>' + cells + '</tr>';
                 });
 
-                printWin.document.write('<!DOCTYPE html><html><head><title>AttLog</title></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;"><table style="border-collapse:collapse;">' + rows + '</table>
-<script>
-/* Sync Approved By to DTR + OT */
-(function(){
-  function syncApprovedBy(){
-    const input = document.getElementById('inputApprovedBy');
-    if(!input) return;
-    const value = input.value || '-';
-
-    const dtr = document.getElementById('displayApprovedBy');
-    if(dtr) dtr.textContent = value;
-
-    const ot = document.getElementById('otApprovedName');
-    if(ot) ot.textContent = value;
-  }
-
-  document.addEventListener('DOMContentLoaded', function(){
-    const input = document.getElementById('inputApprovedBy');
-    if(input){
-      input.addEventListener('input', syncApprovedBy);
-      input.addEventListener('change', syncApprovedBy);
-    }
-
-    ['generateBtn','generateBtnDtr'].forEach(id=>{
-      const btn = document.getElementById(id);
-      if(btn) btn.addEventListener('click', ()=>setTimeout(syncApprovedBy,50));
-    });
-
-    setTimeout(syncApprovedBy,100);
-  });
-})();
-</script>
-
-</body></html>');
+                printWin.document.write('<!DOCTYPE html><html><head><title>AttLog</title></head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;"><table style="border-collapse:collapse;">' + rows + '</table></body></html>');
                 printWin.document.close();
                 printWin.focus();
                 setTimeout(function() {
@@ -3703,65 +3670,56 @@
         });
     </script>
 <script>
-/* DTR_LOCAL_STORAGE_PERSISTENCE_V1
-   Persistence only: saves and restores existing form/table state in browser localStorage.
-   No existing calculations, layout, formulas, or print styles are changed.
-*/
+/* DTR LOCAL STORAGE + APPROVED BY SYNC
+   Added without changing existing calculations, formulas, or print CSS. */
 (function () {
-    const STORAGE_KEY = 'dtr_app_state_v1';
+    'use strict';
 
-    function getElementKey(el) {
+    const STORAGE_KEY = 'dtr_app_state_v2';
+
+    function controlKey(el) {
         if (el.id) return 'id:' + el.id;
         if (el.classList.contains('time-input')) {
             return 'time:' + (el.dataset.day || '') + ':' + (el.dataset.type || '');
         }
         if (el.classList.contains('ot-from') || el.classList.contains('ot-to')) {
-            return 'ot:' + el.className + ':' + (el.dataset.day || '');
+            return 'ot:' + (el.dataset.day || '') + ':' + el.className;
         }
-        if (el.classList.contains('ot-date') || el.classList.contains('ot-type') ||
-            el.classList.contains('ot-desc') || el.classList.contains('ot-reg-from') ||
-            el.classList.contains('ot-reg-to')) {
-            const row = el.closest('tr');
-            const inputs = row ? row.querySelectorAll('input') : [];
-            return 'ot-row:' + Array.from(inputs).indexOf(el);
-        }
-        const controls = Array.from(document.querySelectorAll('input, select, textarea'));
-        return 'control-index:' + controls.indexOf(el);
+        const controls = Array.from(document.querySelectorAll('input,select,textarea'));
+        return 'index:' + controls.indexOf(el);
     }
 
     function collectState() {
-        const state = { version: 1, savedAt: new Date().toISOString(), controls: {}, editables: {}, activeNav: null, dtrGenerated: false };
+        const state = { version: 2, generated: false, activePanel: null, controls: {} };
         document.querySelectorAll('input, select, textarea').forEach(function (el) {
-            const key = getElementKey(el);
-            if (!key || key === 'control-index:-1') return;
+            const key = controlKey(el);
+            if (!key) return;
             state.controls[key] = {
-                value: el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value,
-                checked: el.type === 'checkbox' || el.type === 'radio' ? el.checked : undefined,
+                value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value,
                 type: el.type
             };
         });
-        document.querySelectorAll('[contenteditable="true"]').forEach(function (el, index) {
-            const key = el.id ? 'id:' + el.id : 'editable-index:' + index;
-            state.editables[key] = el.innerHTML;
-        });
-        const active = document.querySelector('.sidebar-nav-item.active[data-nav]');
-        if (active) state.activeNav = active.getAttribute('data-nav');
-        state.dtrGenerated = !!document.getElementById('dtrSection') &&
-            !document.getElementById('dtrSection').classList.contains('hidden');
+        const dtr = document.getElementById('dtrSection');
+        state.generated = !!dtr && !dtr.classList.contains('hidden');
+        const active = document.querySelector('.workspace-panel.active');
+        if (active) state.activePanel = active.id;
         return state;
     }
 
     function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); }
-        catch (e) { console.warn('DTR localStorage save failed:', e); }
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+        } catch (err) {
+            console.warn('DTR localStorage save failed:', err);
+        }
     }
 
-    function readState() {
+    function getSavedState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-            console.warn('DTR localStorage read failed:', e);
+        } catch (err) {
+            console.warn('DTR localStorage read failed:', err);
             return null;
         }
     }
@@ -3769,96 +3727,92 @@
     function restoreControls(state) {
         if (!state || !state.controls) return;
         document.querySelectorAll('input, select, textarea').forEach(function (el) {
-            const saved = state.controls[getElementKey(el)];
+            const saved = state.controls[controlKey(el)];
             if (!saved) return;
-            if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!saved.checked;
-            else if (typeof saved.value !== 'undefined') el.value = saved.value;
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                el.checked = !!saved.value;
+            } else if (typeof saved.value !== 'undefined') {
+                el.value = saved.value;
+            }
         });
-        document.querySelectorAll('[contenteditable="true"]').forEach(function (el, index) {
-            const key = el.id ? 'id:' + el.id : 'editable-index:' + index;
-            if (Object.prototype.hasOwnProperty.call(state.editables || {}, key)) el.innerHTML = state.editables[key];
-        });
+    }
+
+    function syncApprovedBy() {
+        const input = document.getElementById('inputApprovedBy');
+        const dtr = document.getElementById('displayApprovedBy');
+        const ot = document.getElementById('otApprovedName');
+        const value = input ? input.value.trim() : '';
+        const display = value || '-';
+        if (dtr) dtr.textContent = display;
+        if (ot) ot.textContent = value || '';
     }
 
     function restoreState() {
-        const state = readState();
-        if (!state) return;
+        const state = getSavedState();
+        if (!state) {
+            syncApprovedBy();
+            return;
+        }
+
         restoreControls(state);
 
-        if (state.dtrGenerated) {
-            const generateButton = document.getElementById('generateBtnDtr') || document.getElementById('generateBtn');
-            if (generateButton) {
-                try { generateButton.click(); } catch (e) {}
-            }
+        // Restore the application's normal preview from the existing code.
+        const attlog = document.getElementById('inputAttLog');
+        if (attlog) attlog.dispatchEvent(new Event('input', { bubbles: true }));
+
+        const generate = document.getElementById('generateBtnDtr');
+        if (state.generated && generate) {
+            generate.click();
         }
 
         setTimeout(function () {
+            // Generation recreates the DTR rows; restore saved time/OT values afterward.
             restoreControls(state);
-            document.querySelectorAll('.time-input').forEach(function (el) {
-                el.dispatchEvent(new Event('input', { bubbles: true }));
-            });
-            if (state.activeNav) {
-                const navButton = document.querySelector('.sidebar-nav-item[data-nav="' + state.activeNav + '"]');
-                if (navButton) {
-                    try { navButton.click(); } catch (e) {}
-                }
+            syncApprovedBy();
+
+            const activePanel = state.activePanel && document.getElementById(state.activePanel);
+            if (activePanel) {
+                const nav = document.querySelector('.sidebar-nav-item[data-nav="' + state.activePanel.replace('Tab', '') + '"]');
+                if (nav) nav.click();
+                else activePanel.classList.add('active');
             }
-            setTimeout(saveState, 50);
+            saveState();
         }, 150);
     }
 
-    document.addEventListener('input', function () {
-        clearTimeout(window.__dtrSaveTimer);
-        window.__dtrSaveTimer = setTimeout(saveState, 100);
+    document.addEventListener('input', function (event) {
+        if (event.target && event.target.id === 'inputApprovedBy') {
+            syncApprovedBy();
+        }
+        clearTimeout(window.__dtrLocalSaveTimer);
+        window.__dtrLocalSaveTimer = setTimeout(saveState, 100);
     }, true);
 
-    document.addEventListener('change', function () {
-        clearTimeout(window.__dtrSaveTimer);
-        window.__dtrSaveTimer = setTimeout(saveState, 50);
+    document.addEventListener('change', function (event) {
+        if (event.target && event.target.id === 'inputApprovedBy') {
+            syncApprovedBy();
+        }
+        clearTimeout(window.__dtrLocalSaveTimer);
+        window.__dtrLocalSaveTimer = setTimeout(saveState, 50);
     }, true);
 
-    document.addEventListener('click', function (e) {
-        const nav = e.target.closest && e.target.closest('.sidebar-nav-item[data-nav]');
-        if (nav) setTimeout(saveState, 100);
+    document.addEventListener('click', function (event) {
+        const generate = event.target.closest && event.target.closest('#generateBtn, #generateBtnDtr');
+        if (generate) {
+            setTimeout(function () {
+                syncApprovedBy();
+                saveState();
+            }, 100);
+        }
     }, true);
 
     window.addEventListener('beforeunload', saveState);
     window.addEventListener('pagehide', saveState);
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(restoreState, 150); });
-})();
-</script>
 
-<script>
-/* Sync Approved By to DTR + OT */
-(function(){
-  function syncApprovedBy(){
-    const input = document.getElementById('inputApprovedBy');
-    if(!input) return;
-    const value = input.value || '-';
-
-    const dtr = document.getElementById('displayApprovedBy');
-    if(dtr) dtr.textContent = value;
-
-    const ot = document.getElementById('otApprovedName');
-    if(ot) ot.textContent = value;
-  }
-
-  document.addEventListener('DOMContentLoaded', function(){
-    const input = document.getElementById('inputApprovedBy');
-    if(input){
-      input.addEventListener('input', syncApprovedBy);
-      input.addEventListener('change', syncApprovedBy);
-    }
-
-    ['generateBtn','generateBtnDtr'].forEach(id=>{
-      const btn = document.getElementById(id);
-      if(btn) btn.addEventListener('click', ()=>setTimeout(syncApprovedBy,50));
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(restoreState, 200);
     });
-
-    setTimeout(syncApprovedBy,100);
-  });
 })();
 </script>
-
 </body>
 </html>
