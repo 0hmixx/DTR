@@ -711,26 +711,6 @@
             box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15);
         }
 
-        /* Editable table cells (any td/th without its own input/select) */
-        td[contenteditable="true"],
-        th[contenteditable="true"] {
-            cursor: text;
-            border-radius: 4px;
-            transition: background-color 0.15s;
-        }
-
-        td[contenteditable="true"]:hover,
-        th[contenteditable="true"]:hover {
-            background-color: #f5f5f5;
-        }
-
-        td[contenteditable="true"]:focus,
-        th[contenteditable="true"]:focus {
-            outline: none;
-            background-color: #e3f2fd;
-            box-shadow: inset 0 0 0 1.5px #2196f3;
-        }
-
         .rest-day-row {
             background-color: #f5f5f5 !important;
         }
@@ -746,17 +726,73 @@
         }
 
         .rest-day-row input {
-            color: #9e9e9e;
-            pointer-events: none;
+            color: #757575;
             background: transparent !important;
         }
 
-        .rest-day-label {
+        .absent-day-row {
+            background-color: #fdecea !important;
+        }
+
+        .absent-day-row td {
+            background-color: #fdecea !important;
+            color: #c62828;
+        }
+
+        .absent-day-row td.day-number {
+            background-color: #f5c6c2 !important;
+            color: #b71c1c;
+        }
+
+        .absent-day-row input {
+            color: #c62828;
+            background: transparent !important;
+        }
+
+        .leave-day-row {
+            background-color: #fff8e1 !important;
+        }
+
+        .leave-day-row td {
+            background-color: #fff8e1 !important;
+            color: #e65100;
+        }
+
+        .leave-day-row td.day-number {
+            background-color: #ffe0b2 !important;
+            color: #bf360c;
+        }
+
+        .leave-day-row input {
+            color: #e65100;
+            background: transparent !important;
+        }
+
+        .holiday-day-row {
+            background-color: #f3e5f5 !important;
+        }
+
+        .holiday-day-row td {
+            background-color: #f3e5f5 !important;
+            color: #6a1b9a;
+        }
+
+        .holiday-day-row td.day-number {
+            background-color: #e1bee7 !important;
+            color: #4a148c;
+        }
+
+        .holiday-day-row input {
+            color: #6a1b9a;
+            background: transparent !important;
+        }
+
+        .day-status-label {
             display: block;
             font-style: italic;
-            color: #9e9e9e;
-            font-weight: 500;
-            font-size: 9px;
+            font-weight: 600;
+            font-size: 7px;
+            line-height: 1.2;
         }
 
         .day-number {
@@ -764,6 +800,10 @@
             background-color: #fff9c4;
             color: #5d4037;
             font-size: 12px;
+        }
+
+        .day-num-text {
+            display: block;
         }
 
         .row-hidden {
@@ -1071,6 +1111,66 @@
             font-size: 11px;
             resize: vertical;
             min-height: 100px;
+        }
+
+        .daypicker-form-group {
+            grid-column: 1 / -1;
+        }
+
+        .daypicker-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+        }
+
+        .daypicker-checkbox-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #495057;
+            cursor: pointer;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        .daypicker-checkbox-label input[type="checkbox"] {
+            display: none;
+        }
+
+        .daypicker-checkbox-label:hover {
+            background-color: #f0f8ff;
+        }
+
+        .daypicker-checkbox-label.dayoff-checked {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+            color: #1976d2;
+        }
+
+        .daypicker-checkbox-label.absent-checked {
+            background-color: #fdecea;
+            border-color: #e53935;
+            color: #c62828;
+        }
+
+        .daypicker-checkbox-label.leave-checked {
+            background-color: #fff8e1;
+            border-color: #fb8c00;
+            color: #e65100;
+        }
+
+        .daypicker-checkbox-label.holiday-checked {
+            background-color: #f3e5f5;
+            border-color: #8e24aa;
+            color: #6a1b9a;
         }
 
         .settings-buttons {
@@ -1442,6 +1542,30 @@
                 color: #888;
             }
 
+            .absent-day-row {
+                background-color: #f3cfcb !important;
+            }
+
+            .absent-day-row input {
+                color: #b71c1c;
+            }
+
+            .leave-day-row {
+                background-color: #ffe4b3 !important;
+            }
+
+            .leave-day-row input {
+                color: #bf360c;
+            }
+
+            .holiday-day-row {
+                background-color: #e6cdea !important;
+            }
+
+            .holiday-day-row input {
+                color: #4a148c;
+            }
+
             .detail-input {
                 border: none;
                 padding: 2px 5px;
@@ -1465,6 +1589,11 @@
 
             body.printing-all .workspace-panel {
                 display: block !important;
+            }
+
+            body.printing-all #settingsTab,
+            body.printing-all #printCenterTab {
+                display: none !important;
             }
 
             body.printing-all #dtrTab {
@@ -1625,7 +1754,43 @@
                 color: #666 !important;
             }
 
-            body.printing-all .rest-day-label {
+            body.printing-all .absent-day-row {
+                background-color: transparent !important;
+            }
+
+            body.printing-all .absent-day-row td {
+                background-color: transparent !important;
+            }
+
+            body.printing-all .absent-day-row input {
+                color: #666 !important;
+            }
+
+            body.printing-all .leave-day-row {
+                background-color: transparent !important;
+            }
+
+            body.printing-all .leave-day-row td {
+                background-color: transparent !important;
+            }
+
+            body.printing-all .leave-day-row input {
+                color: #666 !important;
+            }
+
+            body.printing-all .holiday-day-row {
+                background-color: transparent !important;
+            }
+
+            body.printing-all .holiday-day-row td {
+                background-color: transparent !important;
+            }
+
+            body.printing-all .holiday-day-row input {
+                color: #666 !important;
+            }
+
+            body.printing-all .day-status-label {
                 font-size: 6px !important;
             }
 
@@ -1696,10 +1861,10 @@
 
             body.printing-all .attlog-raw-print {
                 display: block !important;
-                position: fixed !important;
-                top: 50% !important;
-                left: 50% !important;
-                transform: translate(-50%, -50%) !important;
+                position: static !important;
+                top: auto !important;
+                left: auto !important;
+                transform: none !important;
             }
 
             /* OT - same as printing-ot */
@@ -1707,42 +1872,6 @@
             body.printing-all #otFormTab .ot-form-title,
             body.printing-all #otFormTab .ot-info-table {
                 display: none !important;
-            }
-
-            body.printing-all #otFormTab .ot-form-footer {
-                display: block !important;
-                position: static !important;
-                margin-top: 30px !important;
-                padding: 0 !important;
-                background: transparent !important;
-                border-top: none !important;
-            }
-            body.printing-all #otFormTab .ot-type-line {
-                position: static !important;
-                font-size: 10px !important;
-                margin: 0 0 30px 0 !important;
-                color: #000 !important;
-            }
-            body.printing-all #otFormTab .ot-signatures {
-                display: flex !important;
-                justify-content: space-between !important;
-                align-items: flex-start !important;
-                gap: 40px !important;
-            }
-            body.printing-all #otFormTab .ot-sig-group {
-                max-width: 220px !important;
-            }
-            body.printing-all #otFormTab .ot-sig-label,
-            body.printing-all #otFormTab .ot-approved-title {
-                color: #000 !important;
-                font-size: 10px !important;
-            }
-            body.printing-all #otFormTab .ot-sig-line {
-                border-bottom: 1px solid #000 !important;
-                margin-top: 28px !important;
-            }
-            body.printing-all #otFormTab .ot-approved-name {
-                color: #000 !important;
             }
 
             body.printing-all .ot-main-table {
@@ -1937,7 +2066,43 @@
                 color: #666 !important;
             }
 
-            body.printing-dtr .rest-day-label {
+            body.printing-dtr .absent-day-row {
+                background-color: transparent !important;
+            }
+
+            body.printing-dtr .absent-day-row td {
+                background-color: transparent !important;
+            }
+
+            body.printing-dtr .absent-day-row input {
+                color: #666 !important;
+            }
+
+            body.printing-dtr .leave-day-row {
+                background-color: transparent !important;
+            }
+
+            body.printing-dtr .leave-day-row td {
+                background-color: transparent !important;
+            }
+
+            body.printing-dtr .leave-day-row input {
+                color: #666 !important;
+            }
+
+            body.printing-dtr .holiday-day-row {
+                background-color: transparent !important;
+            }
+
+            body.printing-dtr .holiday-day-row td {
+                background-color: transparent !important;
+            }
+
+            body.printing-dtr .holiday-day-row input {
+                color: #666 !important;
+            }
+
+            body.printing-dtr .day-status-label {
                 font-size: 6px !important;
             }
 
@@ -2062,41 +2227,6 @@
             body.printing-ot .ot-form-actions {
                 display: none !important;
             }
-            body.printing-ot .ot-form-footer {
-                display: block !important;
-                position: static !important;
-                margin-top: 30px !important;
-                padding: 0 !important;
-                background: transparent !important;
-                border-top: none !important;
-            }
-            body.printing-ot .ot-type-line {
-                position: static !important;
-                font-size: 10px !important;
-                margin: 0 0 30px 0 !important;
-                color: #000 !important;
-            }
-            body.printing-ot .ot-signatures {
-                display: flex !important;
-                justify-content: space-between !important;
-                align-items: flex-start !important;
-                gap: 40px !important;
-            }
-            body.printing-ot .ot-sig-group {
-                max-width: 220px !important;
-            }
-            body.printing-ot .ot-sig-label,
-            body.printing-ot .ot-approved-title {
-                color: #000 !important;
-                font-size: 10px !important;
-            }
-            body.printing-ot .ot-sig-line {
-                border-bottom: 1px solid #000 !important;
-                margin-top: 28px !important;
-            }
-            body.printing-ot .ot-approved-name {
-                color: #000 !important;
-            }
             body.printing-ot .ot-form-card {
                 box-shadow: none !important;
                 border-radius: 0 !important;
@@ -2204,8 +2334,8 @@
                         <button class="sidebar-nav-item active" data-nav="dtr" data-sub="1">
                             <span class="nav-icon">&#9635;</span>Daily Time Record
                         </button>
-                        <button class="sidebar-nav-item sub-item active" data-nav="dtr1">1st Half (1–16)</button>
-                        <button class="sidebar-nav-item sub-item" data-nav="dtr2">2nd Half (17–31)</button>
+                        <button class="sidebar-nav-item sub-item active" data-nav="dtr1">1st Half (1–15)</button>
+                        <button class="sidebar-nav-item sub-item" data-nav="dtr2">2nd Half (16–31)</button>
                     </li>
                     <li><button class="sidebar-nav-item" data-nav="attlog"><span class="nav-icon">&#128229;</span>Attendance Log</button></li>
                     <li><button class="sidebar-nav-item" data-nav="ot"><span class="nav-icon">&#9201;</span>Overtime Request</button></li>
@@ -2262,7 +2392,7 @@
                         <div class="summary-card-value" id="summaryOTHours"></div>
                     </div>
                     <div class="summary-card sunday">
-                        <div class="summary-card-label">Sunday/Holiday</div>
+                        <div class="summary-card-label">Day off/Holiday</div>
                         <div class="summary-card-value" id="summarySunHours"></div>
                     </div>
                     <div class="summary-card total">
@@ -2320,7 +2450,7 @@
                             <th rowspan="3" class="section-header">No. of<br>hours</th>
                             <th colspan="2" class="section-header">Overtime</th>
                             <th rowspan="3" class="section-header">No. of<br>hours</th>
-                            <th colspan="2" class="section-header">Sunday/Holiday</th>
+                            <th colspan="2" class="section-header">Day off/Holiday</th>
                             <th rowspan="3" class="section-header">No. of<br>hours</th>
                         </tr>
                         <tr>
@@ -2617,17 +2747,149 @@
                                 <option value="6" selected>Saturday</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label>Day Off *</label>
-                            <select id="inputDayOff">
-                                <option value="0">Sunday</option>
-                                <option value="1">Monday</option>
-                                <option value="2">Tuesday</option>
-                                <option value="3">Wednesday</option>
-                                <option value="4">Thursday</option>
-                                <option value="5" selected>Friday</option>
-                                <option value="6">Saturday</option>
-                            </select>
+                        <div class="form-group daypicker-form-group">
+                            <label>Day Off (select day/s of the month) *</label>
+                            <div class="daypicker-group" id="inputDayOff">
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff1" class="dayoff-checkbox" value="1"><span>1</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff2" class="dayoff-checkbox" value="2"><span>2</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff3" class="dayoff-checkbox" value="3"><span>3</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff4" class="dayoff-checkbox" value="4"><span>4</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff5" class="dayoff-checkbox" value="5"><span>5</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff6" class="dayoff-checkbox" value="6"><span>6</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff7" class="dayoff-checkbox" value="7"><span>7</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff8" class="dayoff-checkbox" value="8"><span>8</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff9" class="dayoff-checkbox" value="9"><span>9</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff10" class="dayoff-checkbox" value="10"><span>10</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff11" class="dayoff-checkbox" value="11"><span>11</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff12" class="dayoff-checkbox" value="12"><span>12</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff13" class="dayoff-checkbox" value="13"><span>13</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff14" class="dayoff-checkbox" value="14"><span>14</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff15" class="dayoff-checkbox" value="15"><span>15</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff16" class="dayoff-checkbox" value="16"><span>16</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff17" class="dayoff-checkbox" value="17"><span>17</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff18" class="dayoff-checkbox" value="18"><span>18</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff19" class="dayoff-checkbox" value="19"><span>19</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff20" class="dayoff-checkbox" value="20"><span>20</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff21" class="dayoff-checkbox" value="21"><span>21</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff22" class="dayoff-checkbox" value="22"><span>22</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff23" class="dayoff-checkbox" value="23"><span>23</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff24" class="dayoff-checkbox" value="24"><span>24</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff25" class="dayoff-checkbox" value="25"><span>25</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff26" class="dayoff-checkbox" value="26"><span>26</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff27" class="dayoff-checkbox" value="27"><span>27</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff28" class="dayoff-checkbox" value="28"><span>28</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff29" class="dayoff-checkbox" value="29"><span>29</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff30" class="dayoff-checkbox" value="30"><span>30</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputDayOff31" class="dayoff-checkbox" value="31"><span>31</span></label>
+                            </div>
+                        </div>
+                        <div class="form-group daypicker-form-group">
+                            <label>Absent (select day/s of the month)</label>
+                            <div class="daypicker-group" id="inputAbsentDays">
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent1" class="absent-checkbox" value="1"><span>1</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent2" class="absent-checkbox" value="2"><span>2</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent3" class="absent-checkbox" value="3"><span>3</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent4" class="absent-checkbox" value="4"><span>4</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent5" class="absent-checkbox" value="5"><span>5</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent6" class="absent-checkbox" value="6"><span>6</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent7" class="absent-checkbox" value="7"><span>7</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent8" class="absent-checkbox" value="8"><span>8</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent9" class="absent-checkbox" value="9"><span>9</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent10" class="absent-checkbox" value="10"><span>10</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent11" class="absent-checkbox" value="11"><span>11</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent12" class="absent-checkbox" value="12"><span>12</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent13" class="absent-checkbox" value="13"><span>13</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent14" class="absent-checkbox" value="14"><span>14</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent15" class="absent-checkbox" value="15"><span>15</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent16" class="absent-checkbox" value="16"><span>16</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent17" class="absent-checkbox" value="17"><span>17</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent18" class="absent-checkbox" value="18"><span>18</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent19" class="absent-checkbox" value="19"><span>19</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent20" class="absent-checkbox" value="20"><span>20</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent21" class="absent-checkbox" value="21"><span>21</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent22" class="absent-checkbox" value="22"><span>22</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent23" class="absent-checkbox" value="23"><span>23</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent24" class="absent-checkbox" value="24"><span>24</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent25" class="absent-checkbox" value="25"><span>25</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent26" class="absent-checkbox" value="26"><span>26</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent27" class="absent-checkbox" value="27"><span>27</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent28" class="absent-checkbox" value="28"><span>28</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent29" class="absent-checkbox" value="29"><span>29</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent30" class="absent-checkbox" value="30"><span>30</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputAbsent31" class="absent-checkbox" value="31"><span>31</span></label>
+                            </div>
+                        </div>
+                        <div class="form-group daypicker-form-group">
+                            <label>On Leave (select day/s of the month)</label>
+                            <div class="daypicker-group" id="inputLeaveDays">
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave1" class="leave-checkbox" value="1"><span>1</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave2" class="leave-checkbox" value="2"><span>2</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave3" class="leave-checkbox" value="3"><span>3</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave4" class="leave-checkbox" value="4"><span>4</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave5" class="leave-checkbox" value="5"><span>5</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave6" class="leave-checkbox" value="6"><span>6</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave7" class="leave-checkbox" value="7"><span>7</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave8" class="leave-checkbox" value="8"><span>8</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave9" class="leave-checkbox" value="9"><span>9</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave10" class="leave-checkbox" value="10"><span>10</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave11" class="leave-checkbox" value="11"><span>11</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave12" class="leave-checkbox" value="12"><span>12</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave13" class="leave-checkbox" value="13"><span>13</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave14" class="leave-checkbox" value="14"><span>14</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave15" class="leave-checkbox" value="15"><span>15</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave16" class="leave-checkbox" value="16"><span>16</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave17" class="leave-checkbox" value="17"><span>17</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave18" class="leave-checkbox" value="18"><span>18</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave19" class="leave-checkbox" value="19"><span>19</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave20" class="leave-checkbox" value="20"><span>20</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave21" class="leave-checkbox" value="21"><span>21</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave22" class="leave-checkbox" value="22"><span>22</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave23" class="leave-checkbox" value="23"><span>23</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave24" class="leave-checkbox" value="24"><span>24</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave25" class="leave-checkbox" value="25"><span>25</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave26" class="leave-checkbox" value="26"><span>26</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave27" class="leave-checkbox" value="27"><span>27</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave28" class="leave-checkbox" value="28"><span>28</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave29" class="leave-checkbox" value="29"><span>29</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave30" class="leave-checkbox" value="30"><span>30</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputLeave31" class="leave-checkbox" value="31"><span>31</span></label>
+                            </div>
+                        </div>
+                        <div class="form-group daypicker-form-group">
+                            <label>Holidays (select day/s of the month)</label>
+                            <div class="daypicker-group" id="inputHolidays">
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday1" class="holiday-checkbox" value="1"><span>1</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday2" class="holiday-checkbox" value="2"><span>2</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday3" class="holiday-checkbox" value="3"><span>3</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday4" class="holiday-checkbox" value="4"><span>4</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday5" class="holiday-checkbox" value="5"><span>5</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday6" class="holiday-checkbox" value="6"><span>6</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday7" class="holiday-checkbox" value="7"><span>7</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday8" class="holiday-checkbox" value="8"><span>8</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday9" class="holiday-checkbox" value="9"><span>9</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday10" class="holiday-checkbox" value="10"><span>10</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday11" class="holiday-checkbox" value="11"><span>11</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday12" class="holiday-checkbox" value="12"><span>12</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday13" class="holiday-checkbox" value="13"><span>13</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday14" class="holiday-checkbox" value="14"><span>14</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday15" class="holiday-checkbox" value="15"><span>15</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday16" class="holiday-checkbox" value="16"><span>16</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday17" class="holiday-checkbox" value="17"><span>17</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday18" class="holiday-checkbox" value="18"><span>18</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday19" class="holiday-checkbox" value="19"><span>19</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday20" class="holiday-checkbox" value="20"><span>20</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday21" class="holiday-checkbox" value="21"><span>21</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday22" class="holiday-checkbox" value="22"><span>22</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday23" class="holiday-checkbox" value="23"><span>23</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday24" class="holiday-checkbox" value="24"><span>24</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday25" class="holiday-checkbox" value="25"><span>25</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday26" class="holiday-checkbox" value="26"><span>26</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday27" class="holiday-checkbox" value="27"><span>27</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday28" class="holiday-checkbox" value="28"><span>28</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday29" class="holiday-checkbox" value="29"><span>29</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday30" class="holiday-checkbox" value="30"><span>30</span></label>
+                                <label class="daypicker-checkbox-label"><input type="checkbox" id="inputHoliday31" class="holiday-checkbox" value="31"><span>31</span></label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2661,7 +2923,7 @@
                     <div class="settings-form">
                         <div class="form-group">
                             <label>Approved By</label>
-                            <input type="text" id="inputApprovedBy" placeholder="Enter approver name">
+                            <input type="text" id="inputApprovedBy" value="Venice De Vera" placeholder="Enter approver name">
                         </div>
                     </div>
                 </div>
@@ -2725,21 +2987,6 @@
             const printBtn = document.getElementById('printBtn');
             const dtrBody = document.getElementById('dtrBody');
 
-            // Make any td/th (that doesn't itself contain an input/select/textarea)
-            // directly editable by click. Safe to call repeatedly on any container.
-            function enableEditableCells(root) {
-                if (!root || !root.querySelectorAll) return;
-                root.querySelectorAll('td, th').forEach(cell => {
-                    if (cell.querySelector('input, select, textarea, button')) {
-                        cell.removeAttribute('contenteditable');
-                    } else {
-                        cell.setAttribute('contenteditable', 'true');
-                    }
-                });
-            }
-            // Cover all static header/footer/info cells present at load
-            document.querySelectorAll('table').forEach(enableEditableCells);
-
             let currentRange = 1;
             let employeeData = {};
             const attLogTextarea = document.getElementById('inputAttLog');
@@ -2791,8 +3038,6 @@
                     attLogBody.appendChild(row);
                 });
 
-                enableEditableCells(attLogBody);
-
                 if (entries.length > 0 && !dtrSection.classList.contains('hidden')) {
                     generateTableRows();
                     assignAttLogToDTR(entries);
@@ -2808,18 +3053,134 @@
             // Listen for textarea input
             attLogTextarea.addEventListener('input', updateAttLogPreview);
 
-            // Get day of week for a given date (1-31)
-            function getDayOfWeek(day) {
-                const firstDay = parseInt(document.getElementById('inputFirstDay').value);
-                return (firstDay + day - 1) % 7;
+            // Get the currently selected Day Off (rest day) values - day-of-month (1-31)
+            function getDayOffValues() {
+                return Array.from(document.querySelectorAll('.dayoff-checkbox:checked'))
+                    .map(cb => parseInt(cb.value, 10));
             }
 
-            // Check if a day is a rest day
-            function isRestDay(day) {
-                const dayOfWeek = getDayOfWeek(day);
-                const dayOff = parseInt(document.getElementById('inputDayOff').value);
-                return dayOfWeek === dayOff;
+            // Set the checked Day Off checkboxes from an array of day-of-month values
+            function setDayOffValues(values) {
+                const set = new Set((values || []).map(v => parseInt(v, 10)));
+                document.querySelectorAll('.dayoff-checkbox').forEach(cb => {
+                    cb.checked = set.has(parseInt(cb.value, 10));
+                    cb.closest('.daypicker-checkbox-label').classList.toggle('dayoff-checked', cb.checked);
+                });
             }
+
+            // Human-readable label for the selected rest days, e.g. "5, 12, 20"
+            function getDayOffLabel() {
+                const values = getDayOffValues().sort((a, b) => a - b);
+                return values.length ? values.join(', ') : 'None';
+            }
+
+            // Check if a specific day-of-month is marked Day Off
+            function isRestDay(day) {
+                return getDayOffValues().includes(day);
+            }
+
+            // Get the currently selected Absent day-of-month values (1-31)
+            function getAbsentValues() {
+                return Array.from(document.querySelectorAll('.absent-checkbox:checked'))
+                    .map(cb => parseInt(cb.value, 10));
+            }
+
+            // Set the checked Absent checkboxes from an array of day-of-month values
+            function setAbsentValues(values) {
+                const set = new Set((values || []).map(v => parseInt(v, 10)));
+                document.querySelectorAll('.absent-checkbox').forEach(cb => {
+                    cb.checked = set.has(parseInt(cb.value, 10));
+                    cb.closest('.daypicker-checkbox-label').classList.toggle('absent-checked', cb.checked);
+                });
+            }
+
+            // Check if a specific day-of-month is marked Absent
+            function isAbsentDay(day) {
+                return getAbsentValues().includes(day);
+            }
+
+            // Get the currently selected On Leave day-of-month values (1-31)
+            function getLeaveValues() {
+                return Array.from(document.querySelectorAll('.leave-checkbox:checked'))
+                    .map(cb => parseInt(cb.value, 10));
+            }
+
+            // Set the checked On Leave checkboxes from an array of day-of-month values
+            function setLeaveValues(values) {
+                const set = new Set((values || []).map(v => parseInt(v, 10)));
+                document.querySelectorAll('.leave-checkbox').forEach(cb => {
+                    cb.checked = set.has(parseInt(cb.value, 10));
+                    cb.closest('.daypicker-checkbox-label').classList.toggle('leave-checked', cb.checked);
+                });
+            }
+
+            // Check if a specific day-of-month is marked On Leave
+            function isOnLeaveDay(day) {
+                return getLeaveValues().includes(day);
+            }
+
+            // Get the currently selected Holiday day-of-month values (1-31)
+            function getHolidayValues() {
+                return Array.from(document.querySelectorAll('.holiday-checkbox:checked'))
+                    .map(cb => parseInt(cb.value, 10));
+            }
+
+            // Set the checked Holiday checkboxes from an array of day-of-month values
+            function setHolidayValues(values) {
+                const set = new Set((values || []).map(v => parseInt(v, 10)));
+                document.querySelectorAll('.holiday-checkbox').forEach(cb => {
+                    cb.checked = set.has(parseInt(cb.value, 10));
+                    cb.closest('.daypicker-checkbox-label').classList.toggle('holiday-checked', cb.checked);
+                });
+            }
+
+            // Check if a specific day-of-month is marked a Holiday
+            function isHolidayDay(day) {
+                return getHolidayValues().includes(day);
+            }
+
+            // Wire up a day-of-month picker (Day Off / Absent / On Leave / Holidays): keeps the pill
+            // highlight in sync, and unchecks that same day from the other pickers -
+            // a day can only carry one status at a time.
+            function wireDayPicker(checkboxClass, checkedClass, idPrefix, otherPickers) {
+                document.querySelectorAll('.' + checkboxClass).forEach(cb => {
+                    if (cb.checked) cb.closest('.daypicker-checkbox-label').classList.add(checkedClass);
+                    cb.addEventListener('change', function() {
+                        cb.closest('.daypicker-checkbox-label').classList.toggle(checkedClass, cb.checked);
+                        if (cb.checked) {
+                            otherPickers.forEach(other => {
+                                const otherCb = document.getElementById(other.idPrefix + cb.value);
+                                if (otherCb && otherCb.checked) {
+                                    otherCb.checked = false;
+                                    otherCb.closest('.daypicker-checkbox-label').classList.remove(other.checkedClass);
+                                }
+                            });
+                        }
+                        if (dtrSection && !dtrSection.classList.contains('hidden')) { applyDayStatuses(); }
+                    });
+                });
+            }
+
+            wireDayPicker('dayoff-checkbox', 'dayoff-checked', 'inputDayOff', [
+                { idPrefix: 'inputAbsent', checkedClass: 'absent-checked' },
+                { idPrefix: 'inputLeave', checkedClass: 'leave-checked' },
+                { idPrefix: 'inputHoliday', checkedClass: 'holiday-checked' }
+            ]);
+            wireDayPicker('absent-checkbox', 'absent-checked', 'inputAbsent', [
+                { idPrefix: 'inputDayOff', checkedClass: 'dayoff-checked' },
+                { idPrefix: 'inputLeave', checkedClass: 'leave-checked' },
+                { idPrefix: 'inputHoliday', checkedClass: 'holiday-checked' }
+            ]);
+            wireDayPicker('leave-checkbox', 'leave-checked', 'inputLeave', [
+                { idPrefix: 'inputDayOff', checkedClass: 'dayoff-checked' },
+                { idPrefix: 'inputAbsent', checkedClass: 'absent-checked' },
+                { idPrefix: 'inputHoliday', checkedClass: 'holiday-checked' }
+            ]);
+            wireDayPicker('holiday-checkbox', 'holiday-checked', 'inputHoliday', [
+                { idPrefix: 'inputDayOff', checkedClass: 'dayoff-checked' },
+                { idPrefix: 'inputAbsent', checkedClass: 'absent-checked' },
+                { idPrefix: 'inputLeave', checkedClass: 'leave-checked' }
+            ]);
 
             // Parse attlog data
             function parseAttLog(logText) {
@@ -2913,7 +3274,10 @@
                 const month = document.getElementById('inputMonth').value.trim();
                 const schedule = document.getElementById('inputSchedule').value;
                 const firstDay = document.getElementById('inputFirstDay').value;
-                const dayOff = document.getElementById('inputDayOff').value;
+                const dayOff = getDayOffValues();
+                const absentDays = getAbsentValues();
+                const leaveDays = getLeaveValues();
+                const holidayDays = getHolidayValues();
                 const timekeeper = document.getElementById('inputTimekeeper').value.trim();
                 const sss = document.getElementById('inputSSS').value.trim();
                 const tin = document.getElementById('inputTIN').value.trim();
@@ -2926,15 +3290,15 @@
                     return;
                 }
 
-                employeeData = { name, project, position, department, month, schedule, firstDay, dayOff, timekeeper, sss, tin, atm, approvedBy, attLog };
+                employeeData = { name, project, position, department, month, schedule, firstDay, dayOff, absentDays, leaveDays, holidayDays, timekeeper, sss, tin, atm, approvedBy, attLog };
 
                 document.getElementById('displayName').value = name;
                 document.getElementById('displayProject').value = project;
                 document.getElementById('displayPosition').value = position;
                 document.getElementById('displayDepartment').value = department;
                 document.getElementById('displayMonth').value = month;
-                document.getElementById('displaySchedule').value = scheduleTo24Hr(schedule);
-                document.getElementById('displayDayOff').value = document.getElementById('inputDayOff').options[document.getElementById('inputDayOff').selectedIndex].text;
+                document.getElementById('displaySchedule').value = document.getElementById('inputSchedule').options[document.getElementById('inputSchedule').selectedIndex].text;
+                document.getElementById('displayDayOff').value = getDayOffLabel();
                 document.getElementById('displayTimekeeper').textContent = timekeeper || '-';
                 document.getElementById('displaySSS').textContent = sss || '-';
                 document.getElementById('displayTIN').textContent = tin || '-';
@@ -2948,8 +3312,8 @@
                 document.getElementById('headerEmpName').textContent = name;
                 document.getElementById('headerEmpPosition').textContent = position;
                 document.getElementById('headerEmpProject').textContent = project;
-                const periodStart = currentRange === 1 ? 1 : 17;
-                const periodEnd = currentRange === 1 ? 16 : 31;
+                const periodStart = currentRange === 1 ? 1 : 16;
+                const periodEnd = currentRange === 1 ? 15 : 31;
                 document.getElementById('headerPeriod').textContent = month + ' ' + periodStart + '–' + periodEnd + ', ' + new Date().getFullYear();
 
                 dtrGenerateSection.style.display = 'none';
@@ -2990,7 +3354,10 @@
                     document.getElementById('inputMonth').value = employeeData.month || '';
                     document.getElementById('inputSchedule').value = employeeData.schedule || '8:00 AM - 5:00 PM';
                     document.getElementById('inputFirstDay').value = employeeData.firstDay || '0';
-                    document.getElementById('inputDayOff').value = employeeData.dayOff || '0';
+                    setDayOffValues(employeeData.dayOff || []);
+                    setAbsentValues(employeeData.absentDays || []);
+                    setLeaveValues(employeeData.leaveDays || []);
+                    setHolidayValues(employeeData.holidayDays || []);
                     document.getElementById('inputTimekeeper').value = employeeData.timekeeper || '';
                     document.getElementById('inputSSS').value = employeeData.sss || '';
                     document.getElementById('inputTIN').value = employeeData.tin || '';
@@ -3018,9 +3385,13 @@
                     input.addEventListener('input', handleTimeChange);
                 });
 
-                enableEditableCells(dtrBody);
+                document.querySelectorAll('.hours-input').forEach(input => {
+                    input.addEventListener('input', calculateTotals);
+                    input.addEventListener('change', calculateTotals);
+                });
+
                 applyToggle();
-                applyRestDays();
+                applyDayStatuses();
             }
 
             // Create a single row
@@ -3029,81 +3400,47 @@
                 row.setAttribute('data-day', day);
 
                 row.innerHTML = `
-                    <td class="day-number">${day}</td>
+                    <td class="day-number"><span class="day-num-text">${day}</span><span class="day-status-label"></span></td>
                     <td><input type="text" class="time-input" data-day="${day}" data-type="am-in"></td>
                     <td><input type="text" class="time-input" data-day="${day}" data-type="am-out"></td>
                     <td><input type="text" class="time-input" data-day="${day}" data-type="pm-in"></td>
                     <td><input type="text" class="time-input" data-day="${day}" data-type="pm-out"></td>
-                    <td class="regular-hours" data-day="${day}"></td>
+                    <td><input type="text" class="hours-input regular-hours" data-day="${day}"></td>
                     <td><input type="text" class="time-input" data-day="${day}" data-type="ot-in"></td>
                     <td><input type="text" class="time-input" data-day="${day}" data-type="ot-out"></td>
-                    <td class="ot-hours" data-day="${day}"></td>
+                    <td><input type="text" class="hours-input ot-hours" data-day="${day}"></td>
                     <td><input type="text" class="time-input" data-day="${day}" data-type="sun-am"></td>
                     <td><input type="text" class="time-input" data-day="${day}" data-type="sun-pm"></td>
-                    <td class="sun-hours" data-day="${day}"></td>
+                    <td><input type="text" class="hours-input sun-hours" data-day="${day}"></td>
                 `;
 
                 return row;
             }
 
-            // Apply rest days based on day off selection
-            function applyRestDays() {
+            // Apply Rest Day / Absent / On Leave / Holiday status to each row.
+            // Precedence when a day matches more than one: Rest Day > Holiday > Absent > On Leave.
+            // Inputs are never disabled/cleared here - if a day has an actual time in/out
+            // (e.g. worked through a leave day or holiday), it still computes like a normal day.
+            function applyDayStatuses() {
                 const rows = dtrBody.querySelectorAll('tr');
                 rows.forEach(row => {
                     const day = parseInt(row.getAttribute('data-day'));
-                    const restDay = isRestDay(day);
 
-                    row.classList.toggle('rest-day-row', restDay);
+                    let status = null;
+                    if (isRestDay(day)) status = { cls: 'rest-day', text: 'REST DAY' };
+                    else if (isHolidayDay(day)) status = { cls: 'holiday-day', text: 'HOLIDAY' };
+                    else if (isAbsentDay(day)) status = { cls: 'absent-day', text: 'ABSENT' };
+                    else if (isOnLeaveDay(day)) status = { cls: 'leave-day', text: 'ON LEAVE' };
 
-                    const existingLabel = row.querySelector('.rest-day-label');
-                    if (restDay && !existingLabel) {
-                        const cells = row.querySelectorAll('td');
-                        // Clear time inputs and disable
-                        for (let i = 1; i <= 4; i++) {
-                            const input = cells[i]?.querySelector('input');
-                            if (input) {
-                                input.value = '';
-                                input.disabled = true;
-                            }
-                        }
-                        // Show REST DAY label spanning across PM columns, remove extra cell
-                        cells[3].innerHTML = '<span class="rest-day-label">REST DAY</span>';
-                        cells[3].colSpan = 2;
-                        cells[4].style.display = 'none';
-                        // Clear hours cells
-                        cells[5].textContent = '';
-                        cells[8].textContent = '';
-                        cells[11].textContent = '';
-                        enableEditableCells(row);
-                        // Disable OT and Sunday inputs
-                        for (let i = 6; i <= 11; i++) {
-                            const input = cells[i]?.querySelector('input');
-                            if (input) {
-                                input.value = '';
-                                input.disabled = true;
-                            }
-                        }
-                    } else if (!restDay && existingLabel) {
-                        const cells = row.querySelectorAll('td');
-                        cells[3].colSpan = 1;
-                        cells[4].style.display = '';
-                        existingLabel.remove();
-                        cells[3].innerHTML = '<input type="text" class="time-input" data-day="' + day + '" data-type="pm-in">';
-                        // Re-enable all inputs
-                        for (let i = 1; i <= 11; i++) {
-                            const input = cells[i]?.querySelector('input');
-                            if (input) {
-                                input.disabled = false;
-                            }
-                        }
-                        // Reset hours
-                        cells[5].textContent = '';
-                        cells[8].textContent = '';
-                        cells[11].textContent = '';
-                        // Re-add event listeners
-                        cells[3].querySelector('input')?.addEventListener('change', handleTimeChange);
-                        cells[3].querySelector('input')?.addEventListener('input', handleTimeChange);
-                        enableEditableCells(row);
+                    row.classList.toggle('rest-day-row', !!status && status.cls === 'rest-day');
+                    row.classList.toggle('holiday-day-row', !!status && status.cls === 'holiday-day');
+                    row.classList.toggle('absent-day-row', !!status && status.cls === 'absent-day');
+                    row.classList.toggle('leave-day-row', !!status && status.cls === 'leave-day');
+
+                    const badge = row.querySelector('.day-status-label');
+                    if (badge) {
+                        badge.textContent = status ? status.text : '';
+                        badge.className = 'day-status-label' + (status ? ' ' + status.cls : '');
                     }
                 });
                 calculateTotals();
@@ -3115,17 +3452,20 @@
                 rows.forEach(row => {
                     const day = parseInt(row.getAttribute('data-day'));
                     if (currentRange === 1) {
-                        row.classList.toggle('row-hidden', day > 16);
+                        row.classList.toggle('row-hidden', day > 15);
                     } else {
                         row.classList.toggle('row-hidden', day < 16);
                     }
                 });
 
                 // Update header period display
-                const periodStart = currentRange === 1 ? 1 : 17;
-                const periodEnd = currentRange === 1 ? 16 : 31;
+                const periodStart = currentRange === 1 ? 1 : 16;
+                const periodEnd = currentRange === 1 ? 15 : 31;
                 const month = document.getElementById('inputMonth').value.trim();
                 document.getElementById('headerPeriod').textContent = month + ' ' + periodStart + '–' + periodEnd + ', ' + new Date().getFullYear();
+
+                // Keep Time Schedule in sync with Info regardless of which half is showing
+                document.getElementById('displaySchedule').value = document.getElementById('inputSchedule').options[document.getElementById('inputSchedule').selectedIndex].text;
 
                 calculateTotals();
             }
@@ -3143,6 +3483,9 @@
                 const input = e.target;
                 const day = parseInt(input.getAttribute('data-day'));
                 const type = input.getAttribute('data-type');
+
+                // OT IN/OUT are auto-calculated, skip user-triggered recalculation
+                if (type === 'ot-in' || type === 'ot-out') return;
 
                 formatTimeInput(input);
 
@@ -3232,7 +3575,6 @@
                 const pmOut = parseTime(getInputValue('pm-out'));
 
                 let regularMinutes = 0;
-                if (amIn !== null && amOut !== null) regularMinutes += amOut - amIn;
 
                 // Overnight shift: calculate from pmIn to next day amOut
                 if (schedule === '11:00 PM - 8:00 AM' && pmIn !== null) {
@@ -3240,13 +3582,18 @@
                     if (nextAmOut !== null) {
                         regularMinutes = (24 * 60 - pmIn) + nextAmOut;
                     }
-                } else if (pmIn !== null && pmOut !== null) {
-                    regularMinutes += pmOut - pmIn;
+                } else {
+                    // Fetch IN time - OUT time: earliest available IN to latest available OUT
+                    const inTime = amIn !== null ? amIn : pmIn;
+                    const outTime = pmOut !== null ? pmOut : amOut;
+                    if (inTime !== null && outTime !== null) {
+                        regularMinutes = outTime - inTime;
+                    }
                 }
 
                 const regularHours = Math.min(regularMinutes / 60, 8);
-                document.querySelector(`.regular-hours[data-day="${day}"]`).textContent =
-                    regularMinutes > 0 ? Math.floor(regularHours) : '';
+                document.querySelector(`.regular-hours[data-day="${day}"]`).value =
+                    regularMinutes > 0 ? Math.floor(regularHours).toString() : '';
 
                 // OT calculation: Early OT + Late OT
                 function toOTHours(minutes) {
@@ -3265,8 +3612,9 @@
 
                 if (schedule === '11:00 PM - 8:00 AM') {
                     const nextAmOut = parseTime(getInputValue('am-out', 1));
-                    // Early OT: actual PM IN before 11 PM
-                    if (pmIn !== null && pmIn < scheduleStartTime) {
+                    // Early OT: actual PM IN before 11 PM, but still in the evening
+                    // (guards against a post-midnight time being misread as ~22hrs of early OT)
+                    if (pmIn !== null && pmIn < scheduleStartTime && pmIn >= 12 * 60) {
                         earlyOtMinutes = scheduleStartTime - pmIn;
                         autoOtIn = pmIn;
                     }
@@ -3279,9 +3627,9 @@
                     if (autoOtIn === null && autoOtOut !== null) {
                         autoOtIn = scheduleEndTime;
                     }
-                    // Early OT only: OT OUT = schedule end time
+                    // Early OT only: OT OUT = actual AM OUT
                     if (autoOtIn !== null && autoOtOut === null) {
-                        autoOtOut = scheduleEndTime;
+                        autoOtOut = nextAmOut;
                     }
                 } else {
                     // Early OT: actual IN before scheduled start
@@ -3300,26 +3648,26 @@
                     if (autoOtIn === null && autoOtOut !== null) {
                         autoOtIn = scheduleEndTime;
                     }
-                    // Early OT only: OT OUT = schedule end time
+                    // Early OT only: OT OUT = actual PM OUT
                     if (autoOtIn !== null && autoOtOut === null) {
-                        autoOtOut = scheduleEndTime;
+                        autoOtOut = actualOut;
                     }
                 }
 
-                let otHours = toOTHours(earlyOtMinutes) + toOTHours(lateOtMinutes);
+                let otHours = toOTHours(earlyOtMinutes + lateOtMinutes);
 
-                // Set or clear OT inputs based on OT hours
+                // Set OT inputs based on OT hours
                 const otInInput = document.querySelector(`.time-input[data-day="${day}"][data-type="ot-in"]`);
                 const otOutInput = document.querySelector(`.time-input[data-day="${day}"][data-type="ot-out"]`);
                 if (otHours > 0 && autoOtIn !== null && autoOtOut !== null) {
-                    if (otInInput && !otInInput.value) otInInput.value = formatTime(autoOtIn);
-                    if (otOutInput && !otOutInput.value) otOutInput.value = formatTime(autoOtOut);
+                    if (otInInput) otInInput.value = formatTime(autoOtIn);
+                    if (otOutInput) otOutInput.value = formatTime(autoOtOut);
                 } else {
                     if (otInInput) otInInput.value = '';
                     if (otOutInput) otOutInput.value = '';
                 }
 
-                document.querySelector(`.ot-hours[data-day="${day}"]`).textContent =
+                document.querySelector(`.ot-hours[data-day="${day}"]`).value =
                     otHours > 0 ? otHours.toFixed(1) : '';
 
                 const sunAm = parseTime(getInputValue('sun-am'));
@@ -3329,7 +3677,7 @@
                 if (sunAm !== null && sunPm !== null) sunMinutes = sunPm - sunAm;
 
                 const sunHours = sunMinutes / 60;
-                document.querySelector(`.sun-hours[data-day="${day}"]`).textContent =
+                document.querySelector(`.sun-hours[data-day="${day}"]`).value =
                     sunHours > 0 ? sunHours.toFixed(1) : '';
             }
 
@@ -3338,17 +3686,17 @@
                 let totalReg = 0, totalOT = 0, totalSun = 0, days = 0;
 
                 const start = currentRange === 1 ? 1 : 16;
-                const end = currentRange === 1 ? 16 : 31;
+                const end = currentRange === 1 ? 15 : 31;
 
                 for (let i = start; i <= end; i++) {
-                    const reg = parseFloat(document.querySelector(`.regular-hours[data-day="${i}"]`).textContent) || 0;
-                    const ot = parseFloat(document.querySelector(`.ot-hours[data-day="${i}"]`).textContent) || 0;
-                    const sun = parseFloat(document.querySelector(`.sun-hours[data-day="${i}"]`).textContent) || 0;
+                    const reg = parseFloat(document.querySelector(`.regular-hours[data-day="${i}"]`).value) || 0;
+                    const ot = parseFloat(document.querySelector(`.ot-hours[data-day="${i}"]`).value) || 0;
+                    const sun = parseFloat(document.querySelector(`.sun-hours[data-day="${i}"]`).value) || 0;
 
                     totalReg += reg;
                     totalOT += ot;
                     totalSun += sun;
-                    if (reg > 0 || ot > 0 || sun > 0) days++;
+                    if (reg > 0) days++;
                 }
 
                 document.getElementById('totalRegularHours').textContent = totalReg > 0 ? totalReg.toFixed(1) : '';
@@ -3422,17 +3770,6 @@
             const otFormBody = document.getElementById('otFormBody');
 
             // Convert schedule string to 24-hour format
-            function scheduleTo24Hr(schedule) {
-                const map = {
-                    '6:00 AM - 3:00 PM': '06:00 - 15:00',
-                    '7:00 AM - 4:00 PM': '07:00 - 16:00',
-                    '8:00 AM - 5:00 PM': '08:00 - 17:00',
-                    '2:00 PM - 11:00 PM': '14:00 - 23:00',
-                    '11:00 PM - 8:00 AM': '23:00 - 08:00'
-                };
-                return map[schedule] || schedule;
-            }
-
             function getSchedTimes() {
                 const s = document.getElementById('inputSchedule').value;
                 if (s === '6:00 AM - 3:00 PM') return { from: '06:00', to: '15:00' };
@@ -3445,8 +3782,8 @@
 
             function initOtForm() {
                 const m = document.getElementById('inputMonth').value.trim();
-                const sd = currentRange === 1 ? 1 : 17;
-                const ed = currentRange === 1 ? 16 : 31;
+                const sd = currentRange === 1 ? 1 : 16;
+                const ed = currentRange === 1 ? 15 : 31;
 
                 const monthParts = m.split(' ');
                 const monthName = monthParts[0];
@@ -3515,14 +3852,14 @@
                 let earlyOt = 0, lateOt = 0;
 
                 if (sched === '11:00 PM - 8:00 AM') {
-                    if (actualIn < schedStart) earlyOt = schedStart - actualIn;
+                    if (actualIn < schedStart && actualIn >= 720) earlyOt = schedStart - actualIn;
                     if (actualOut > schedEnd && actualOut < 720) lateOt = actualOut - schedEnd;
                 } else {
                     if (actualIn < schedStart) earlyOt = schedStart - actualIn;
                     if (actualOut > schedEnd) lateOt = actualOut - schedEnd;
                 }
 
-                const totalOT = otToOTHours(earlyOt) + otToOTHours(lateOt);
+                const totalOT = otToOTHours(earlyOt + lateOt);
                 totalCell.textContent = totalOT > 0 ? totalOT.toFixed(1) : '';
             }
 
@@ -3534,13 +3871,24 @@
 
             // Shared function to load OT data from DTR
             function loadOtFromDTR() {
+                const savedDescs = {};
+                otFormBody.querySelectorAll('tr').forEach(function(tr) {
+                    const dateInput = tr.querySelector('.ot-date');
+                    const typeInput = tr.querySelector('.ot-type');
+                    const descInput = tr.querySelector('.ot-desc');
+                    if (dateInput && typeInput && descInput && descInput.value.trim()) {
+                        const key = dateInput.value + '|' + typeInput.value;
+                        savedDescs[key] = descInput.value;
+                    }
+                });
+
                 initOtForm();
 
                 const m = document.getElementById('inputMonth').value.trim();
                 const sd = 1;
                 const ed = 31;
-                const dateStart = currentRange === 1 ? 1 : 17;
-                const dateEnd = currentRange === 1 ? 16 : 31;
+                const dateStart = currentRange === 1 ? 1 : 16;
+                const dateEnd = currentRange === 1 ? 15 : 31;
                 const st = getSchedTimes();
                 const monthParts = m.split(' ');
                 const monthName = monthParts[0];
@@ -3554,34 +3902,111 @@
                     const otHoursEl = document.querySelector('.ot-hours[data-day="' + day + '"]');
                     const otIn = otInEl ? otInEl.value : '';
                     const otOut = otOutEl ? otOutEl.value : '';
-                    const otHrs = otHoursEl ? otHoursEl.textContent : '';
+                    const otHrs = otHoursEl ? otHoursEl.value : '';
 
-                    if (!otHrs || otHrs === '0' || otHrs === '0.0') continue;
+                    const sunAmEl = document.querySelector('.time-input[data-day="' + day + '"][data-type="sun-am"]');
+                    const sunPmEl = document.querySelector('.time-input[data-day="' + day + '"][data-type="sun-pm"]');
+                    const sunHoursEl = document.querySelector('.sun-hours[data-day="' + day + '"]');
+                    const sunAm = sunAmEl ? sunAmEl.value : '';
+                    const sunPm = sunPmEl ? sunPmEl.value : '';
+                    const sunHrs = sunHoursEl ? sunHoursEl.value : '';
 
-                    const hrs = parseFloat(otHrs);
-                    totalOT += hrs;
+                    const hasOt = otHrs && otHrs !== '0' && otHrs !== '0.0';
+                    const hasSun = sunHrs && sunHrs !== '0' && sunHrs !== '0.0';
+                    const dayIsRest = isRestDay(day);
+                    const dayIsHoliday = isHolidayDay(day);
+                    const isSpecialDay = dayIsRest || dayIsHoliday;
 
-                    const tr = document.createElement('tr');
+                    const regHoursEl = document.querySelector('.regular-hours[data-day="' + day + '"]');
+                    const regHrs = regHoursEl ? regHoursEl.value : '';
+                    const amInEl = document.querySelector('.time-input[data-day="' + day + '"][data-type="am-in"]');
+                    const pmOutEl = document.querySelector('.time-input[data-day="' + day + '"][data-type="pm-out"]');
+                    const amIn = amInEl ? amInEl.value : '';
+                    const pmOut = pmOutEl ? pmOutEl.value : '';
+                    const hasRegForSpecial = isSpecialDay && regHrs && regHrs !== '0' && regHrs !== '0.0' && !hasOt && !hasSun;
+
+                    if (!hasOt && !hasSun && !hasRegForSpecial) continue;
+
                     const dateStr = monthName + ' ' + day + ', ' + year;
-                    tr.innerHTML =
-                        '<td><input type="text" value="' + dateStr + '" class="ot-date"></td>' +
-                        '<td><input type="text" class="ot-type" value="Regular"></td>' +
-                        '<td><input type="text" class="ot-desc"></td>' +
-                        '<td><input type="text" class="ot-reg-from" value="' + st.from + '"></td>' +
-                        '<td><input type="text" class="ot-reg-to" value="' + st.to + '"></td>' +
-                        '<td><input type="text" class="ot-from" data-day="' + day + '" value="' + otIn + '"></td>' +
-                        '<td><input type="text" class="ot-to" data-day="' + day + '" value="' + otOut + '"></td>' +
-                        '<td class="ot-total-cell" data-day="' + day + '">' + otHrs + '</td>';
-                    otFormBody.appendChild(tr);
+
+                    if (hasOt) {
+                        const hrs = parseFloat(otHrs);
+                        totalOT += hrs;
+
+                        let otType = 'Regular';
+                        if (dayIsRest) otType = 'Rest Day';
+                        else if (dayIsHoliday) otType = 'Holiday';
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML =
+                            '<td><input type="text" value="' + dateStr + '" class="ot-date"></td>' +
+                            '<td><input type="text" class="ot-type" value="' + otType + '"></td>' +
+                            '<td><input type="text" class="ot-desc"></td>' +
+                            '<td><input type="text" class="ot-reg-from" value="' + st.from + '"></td>' +
+                            '<td><input type="text" class="ot-reg-to" value="' + st.to + '"></td>' +
+                            '<td><input type="text" class="ot-from" data-day="' + day + '" value="' + otIn + '"></td>' +
+                            '<td><input type="text" class="ot-to" data-day="' + day + '" value="' + otOut + '"></td>' +
+                            '<td class="ot-total-cell" data-day="' + day + '">' + otHrs + '</td>';
+                        otFormBody.appendChild(tr);
+                    }
+
+                    if (hasSun) {
+                        const sunHrsVal = parseFloat(sunHrs);
+                        totalOT += sunHrsVal;
+
+                        let otType = 'Regular';
+                        if (dayIsRest) otType = 'Rest Day';
+                        else if (dayIsHoliday) otType = 'Holiday';
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML =
+                            '<td><input type="text" value="' + dateStr + '" class="ot-date"></td>' +
+                            '<td><input type="text" class="ot-type" value="' + otType + '"></td>' +
+                            '<td><input type="text" class="ot-desc"></td>' +
+                            '<td><input type="text" class="ot-reg-from" value="' + st.from + '"></td>' +
+                            '<td><input type="text" class="ot-reg-to" value="' + st.to + '"></td>' +
+                            '<td><input type="text" class="ot-from" data-day="' + day + '" value="' + sunAm + '"></td>' +
+                            '<td><input type="text" class="ot-to" data-day="' + day + '" value="' + sunPm + '"></td>' +
+                            '<td class="ot-total-cell" data-day="' + day + '">' + sunHrs + '</td>';
+                        otFormBody.appendChild(tr);
+                    }
+
+                    if (hasRegForSpecial) {
+                        const hrs = parseFloat(regHrs);
+                        totalOT += hrs;
+
+                        let otType = dayIsRest ? 'Rest Day' : 'Holiday';
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML =
+                            '<td><input type="text" value="' + dateStr + '" class="ot-date"></td>' +
+                            '<td><input type="text" class="ot-type" value="' + otType + '"></td>' +
+                            '<td><input type="text" class="ot-desc"></td>' +
+                            '<td><input type="text" class="ot-reg-from" value="' + st.from + '"></td>' +
+                            '<td><input type="text" class="ot-reg-to" value="' + st.to + '"></td>' +
+                            '<td><input type="text" class="ot-from" data-day="' + day + '" value="' + amIn + '"></td>' +
+                            '<td><input type="text" class="ot-to" data-day="' + day + '" value="' + pmOut + '"></td>' +
+                            '<td class="ot-total-cell" data-day="' + day + '">' + hrs.toFixed(1) + '</td>';
+                        otFormBody.appendChild(tr);
+                    }
                 }
+
+                // Restore saved descriptions
+                otFormBody.querySelectorAll('tr').forEach(function(tr) {
+                    const dateInput = tr.querySelector('.ot-date');
+                    const typeInput = tr.querySelector('.ot-type');
+                    const descInput = tr.querySelector('.ot-desc');
+                    if (dateInput && typeInput && descInput) {
+                        const key = dateInput.value + '|' + typeInput.value;
+                        if (savedDescs[key]) descInput.value = savedDescs[key];
+                    }
+                });
 
                 // Add total row
                 const totalTr = document.createElement('tr');
                 totalTr.innerHTML = '<td colspan="7" style="text-align:right;font-weight:bold;">TOTAL O.T. HOURS:</td>' +
                     '<td style="font-weight:bold;">' + (totalOT > 0 ? totalOT.toFixed(1) : '') + '</td>';
                 otFormBody.appendChild(totalTr);
-
-                enableEditableCells(otFormBody);
 
                 // Populate header info
                 document.getElementById('otHeaderName').textContent = document.getElementById('inputName').value || '';
@@ -3655,6 +4080,25 @@
                 const activePanel = document.querySelector('.workspace-panel.active');
                 const activeSidebar = document.querySelector('.sidebar-nav-item.active');
 
+                // Populate the raw attlog print table (same row format as the standalone
+                // Print AttLog button) so the attlog page isn't blank
+                const rawBody = document.getElementById('attLogRawBody');
+                if (rawBody) {
+                    const logText = attLogTextarea.value.trim();
+                    let rawRows = '';
+                    logText.split('\n').forEach(function(line) {
+                        line = line.trim();
+                        if (!line) return;
+                        const parts = line.split(/\s+/);
+                        let cells = '';
+                        parts.forEach(function(p) {
+                            cells += '<td style="padding:2px 12px;white-space:nowrap;font-family:\'Courier New\',monospace;font-size:12px;">' + p + '</td>';
+                        });
+                        rawRows += '<tr>' + cells + '</tr>';
+                    });
+                    rawBody.innerHTML = rawRows;
+                }
+
                 // Show all panels
                 document.querySelectorAll('.workspace-panel').forEach(function(p) { p.classList.add('active'); });
 
@@ -3692,6 +4136,7 @@
     function collectState() {
         const state = { version: 2, generated: false, activePanel: null, controls: {} };
         document.querySelectorAll('input, select, textarea').forEach(function (el) {
+            if (el.classList.contains('detail-input')) return; // derived from Info via Generate, not independent state
             const key = controlKey(el);
             if (!key) return;
             state.controls[key] = {
@@ -3727,6 +4172,7 @@
     function restoreControls(state) {
         if (!state || !state.controls) return;
         document.querySelectorAll('input, select, textarea').forEach(function (el) {
+            if (el.classList.contains('detail-input')) return; // derived from Info via Generate, not independent state
             const saved = state.controls[controlKey(el)];
             if (!saved) return;
             if (el.type === 'checkbox' || el.type === 'radio') {
@@ -3734,6 +4180,22 @@
             } else if (typeof saved.value !== 'undefined') {
                 el.value = saved.value;
             }
+        });
+        document.querySelectorAll('.dayoff-checkbox').forEach(function (cb) {
+            const label = cb.closest('.daypicker-checkbox-label');
+            if (label) label.classList.toggle('dayoff-checked', cb.checked);
+        });
+        document.querySelectorAll('.absent-checkbox').forEach(function (cb) {
+            const label = cb.closest('.daypicker-checkbox-label');
+            if (label) label.classList.toggle('absent-checked', cb.checked);
+        });
+        document.querySelectorAll('.leave-checkbox').forEach(function (cb) {
+            const label = cb.closest('.daypicker-checkbox-label');
+            if (label) label.classList.toggle('leave-checked', cb.checked);
+        });
+        document.querySelectorAll('.holiday-checkbox').forEach(function (cb) {
+            const label = cb.closest('.daypicker-checkbox-label');
+            if (label) label.classList.toggle('holiday-checked', cb.checked);
         });
     }
 
@@ -3756,7 +4218,6 @@
 
         restoreControls(state);
 
-        // Restore the application's normal preview from the existing code.
         const attlog = document.getElementById('inputAttLog');
         if (attlog) attlog.dispatchEvent(new Event('input', { bubbles: true }));
 
@@ -3766,7 +4227,6 @@
         }
 
         setTimeout(function () {
-            // Generation recreates the DTR rows; restore saved time/OT values afterward.
             restoreControls(state);
             syncApprovedBy();
 
@@ -3810,6 +4270,7 @@
     window.addEventListener('pagehide', saveState);
 
     document.addEventListener('DOMContentLoaded', function () {
+        syncApprovedBy();
         setTimeout(restoreState, 200);
     });
 })();
